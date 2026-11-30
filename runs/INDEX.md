@@ -93,3 +93,6 @@
 | [20261130_ihjoint-JL_subjval_s0](20261130_ihjoint-JL_subjval_s0/README.md) | ihjoint-JL | subjval | 0 | 有 | 1 | （新训，无旧路径） |
 | [20261130_ihjoint-JL_subjval_s1](20261130_ihjoint-JL_subjval_s1/README.md) | ihjoint-JL | subjval | 1 | 有 | 1 | （新训，无旧路径） |
 | [20261130_ihjoint-JL_subjval_s2](20261130_ihjoint-JL_subjval_s2/README.md) | ihjoint-JL | subjval | 2 | 有 | 1 | （新训，无旧路径） |
+| [20261130_rot6d-R6_subjval_s0](20261130_rot6d-R6_subjval_s0/README.md) | rot6d-R6 | subjval | 0 | 训练中 | 1 | （新训，无旧路径） |
+| [20261130_rot6d-R6_subjval_s1](20261130_rot6d-R6_subjval_s1/README.md) | rot6d-R6 | subjval | 1 | 训练中 | 1 | （新训，无旧路径） |
+| [20261130_rot6d-R6_subjval_s2](20261130_rot6d-R6_subjval_s2/README.md) | rot6d-R6 | subjval | 2 | 训练中 | 1 | （新训，无旧路径） |

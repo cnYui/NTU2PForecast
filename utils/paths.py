@@ -29,6 +29,9 @@ CACHE_ORIGINAL = "data/caches/xyz_seq_original"
 CACHE_SUBJVAL = "data/caches/xyz_seq_subjval"
 CACHE_SHORT_SUBJVAL = "data/caches/short_seq_subjval"
 CACHE_INTERHUMAN = "data/caches/interhuman_xyz"
+# 关节旋转缓存（R6，与同 manifest 的 xyz 缓存逐帧对齐）
+CACHE_ROT6D_ORIGINAL = "data/caches/rot6d_seq_original"
+CACHE_ROT6D_SUBJVAL = "data/caches/rot6d_seq_subjval"
 RETRIEVAL_BANK_DIR = "data/caches/retrieval_bank"
 
 LEGACY_SAVE = "save/forecasting/ntu120_label"
