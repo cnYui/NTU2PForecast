@@ -22,6 +22,7 @@ from scripts.run_ntu2p_jitflow import BASE, PROTOCOLS, say
 from train.train_ntu2p_phase_gait import padded_index, phase_params, sequence_features
 from utils.ntu2p_canonical import estimate_up
 from utils.ntu2p_naturalness import aggregate_stats, compute_naturalness_stats
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 MPJPE_TOL = 1.005
 GAIT_KEYS = ("step_count", "slide_frame_ratio", "stance_fraction", "lr_forward_vel_corr", "skate_gt_contact_speed_walk")
@@ -86,14 +87,14 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--version", default="v1", choices=("v1", "v2", "v3", "v4a", "v4b"))
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     tag = "" if opts.version == "v1" else "_" + opts.version
     protocol = PROTOCOLS["subjval"]
     sub = BASE / "ntu2p_jitflow" / "subjval"
     out = sub / "phase_gait{}_s{}".format(tag, opts.seed)
     out.mkdir(parents=True, exist_ok=True)
-    checkpoint = Path("save/forecasting/ntu120_label/ntu2p_phase_gait{}_subjval_s{}/phase_gait.pt".format(tag, opts.seed))
-    br_ckpt = Path("save/forecasting/ntu120_label/ntu2p_bandflow_subjval_BR_s{}_10000/ema/model000010000.pt".format(opts.seed))
+    checkpoint = resolve_legacy("save/forecasting/ntu120_label/ntu2p_phase_gait{}_subjval_s{}/phase_gait.pt".format(tag, opts.seed))
+    br_ckpt = resolve_legacy("save/forecasting/ntu120_label/ntu2p_bandflow_subjval_BR_s{}_10000/ema/model000010000.pt".format(opts.seed))
     br_dir = sub / "footloss_s{}".format(opts.seed)
     br_dir.mkdir(parents=True, exist_ok=True)
     # 参照 BR:ode0 不加任何后处理，与 footloss_s0 同一命令；其它 seed 首次用到时补评。

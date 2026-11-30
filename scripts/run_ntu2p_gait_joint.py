@@ -17,6 +17,7 @@ from scripts.run_ntu2p_bandflow import CANDIDATES, eval_readout
 from scripts.run_ntu2p_footloss import decide
 from scripts.run_ntu2p_footloss_sample import seed_row
 from scripts.run_ntu2p_jitflow import BASE, FD2_ADDONS, PROTOCOLS, PYTHON, S2_5_RECIPE, SAVE, common_args, run, say
+from utils.paths import resolve_legacy_args
 
 PROTOCOL = PROTOCOLS["subjval"]
 SUB = BASE / "ntu2p_jitflow" / "subjval"
@@ -92,7 +93,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--steps", type=int, default=3000)
     parser.add_argument("--lr", type=float, default=1e-4)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     out = SUB / "gaitjoint_s{}".format(opts.seed)
     out.mkdir(parents=True, exist_ok=True)
     log = out / "driver.log"

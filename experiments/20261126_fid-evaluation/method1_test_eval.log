@@ -1,0 +1,184 @@
+{
+  "mode": "diffusion",
+  "dataset": "ntu120_2p_smplx",
+  "split": "test",
+  "manifest_path": "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json",
+  "train_data_path": "dataset/ntu120/smplx/conditioned/xsub.train.h5",
+  "test_data_path": "dataset/ntu120/smplx/conditioned/xsub.test.h5",
+  "window_len": 60,
+  "obs_len": 10,
+  "pred_len": 50,
+  "num_samples": 1253,
+  "batch_size": 16,
+  "metrics_keys": [
+    "xyz_mse",
+    "xyz_mae",
+    "mpjpe",
+    "first_step_error",
+    "velocity_error",
+    "acceleration_error",
+    "final_frame_error",
+    "relative_joint_vector_error",
+    "relative_root_translation_error",
+    "relative_orientation_error",
+    "contact_error",
+    "contact_mask_ratio"
+  ],
+  "sample_seeds": [
+    0
+  ],
+  "per_seed": [
+    {
+      "sample_seed": 0,
+      "model_metrics": {
+        "xyz_mse": 0.14551259768741756,
+        "xyz_mae": 0.28564585382616814,
+        "mpjpe": 0.5796812526340591,
+        "first_step_error": 0.5078191511029733,
+        "velocity_error": 0.041755826131448875,
+        "acceleration_error": 0.04946012907651835,
+        "final_frame_error": 0.6553480711729167,
+        "relative_joint_vector_error": 0.42009757272453185,
+        "relative_root_translation_error": 0.2891803781746486,
+        "relative_orientation_error": 0.6074874510026796,
+        "contact_error": 0.3355201333880139,
+        "contact_mask_ratio": 0.013296089073418619
+      },
+      "copy_last_metrics": {
+        "xyz_mse": 0.06901601683838979,
+        "xyz_mae": 0.13713413976424232,
+        "mpjpe": 0.29603687946737434,
+        "first_step_error": 6.029731395323634e-08,
+        "velocity_error": 0.030971507585688486,
+        "acceleration_error": 0.038948006470110166,
+        "final_frame_error": 0.47460214395287126,
+        "relative_joint_vector_error": 0.3977084966392776,
+        "relative_root_translation_error": 0.24145499782165525,
+        "relative_orientation_error": 0.5762486095820439,
+        "contact_error": 0.3782830087546815,
+        "contact_mask_ratio": 0.013296089073418619
+      },
+      "beats_copy_last": {
+        "xyz_mse": false,
+        "xyz_mae": false,
+        "mpjpe": false
+      },
+      "latency": {
+        "model_inference_seconds_total": 101.61305738799274,
+        "model_inference_batches": 79,
+        "model_inference_seconds_per_sample": 0.08109581595210913
+      },
+      "checkpoint_step": 4000
+    }
+  ],
+  "model_metrics_mean_std": {
+    "xyz_mse": {
+      "mean": 0.14551259768741756,
+      "std": 0.0
+    },
+    "xyz_mae": {
+      "mean": 0.28564585382616814,
+      "std": 0.0
+    },
+    "mpjpe": {
+      "mean": 0.5796812526340591,
+      "std": 0.0
+    },
+    "first_step_error": {
+      "mean": 0.5078191511029733,
+      "std": 0.0
+    },
+    "velocity_error": {
+      "mean": 0.041755826131448875,
+      "std": 0.0
+    },
+    "acceleration_error": {
+      "mean": 0.04946012907651835,
+      "std": 0.0
+    },
+    "final_frame_error": {
+      "mean": 0.6553480711729167,
+      "std": 0.0
+    },
+    "relative_joint_vector_error": {
+      "mean": 0.42009757272453185,
+      "std": 0.0
+    },
+    "relative_root_translation_error": {
+      "mean": 0.2891803781746486,
+      "std": 0.0
+    },
+    "relative_orientation_error": {
+      "mean": 0.6074874510026796,
+      "std": 0.0
+    },
+    "contact_error": {
+      "mean": 0.3355201333880139,
+      "std": 0.0
+    },
+    "contact_mask_ratio": {
+      "mean": 0.013296089073418619,
+      "std": 0.0
+    }
+  },
+  "copy_last_metrics_mean_std": {
+    "xyz_mse": {
+      "mean": 0.06901601683838979,
+      "std": 0.0
+    },
+    "xyz_mae": {
+      "mean": 0.13713413976424232,
+      "std": 0.0
+    },
+    "mpjpe": {
+      "mean": 0.29603687946737434,
+      "std": 0.0
+    },
+    "first_step_error": {
+      "mean": 6.029731395323634e-08,
+      "std": 0.0
+    },
+    "velocity_error": {
+      "mean": 0.030971507585688486,
+      "std": 0.0
+    },
+    "acceleration_error": {
+      "mean": 0.038948006470110166,
+      "std": 0.0
+    },
+    "final_frame_error": {
+      "mean": 0.47460214395287126,
+      "std": 0.0
+    },
+    "relative_joint_vector_error": {
+      "mean": 0.3977084966392776,
+      "std": 0.0
+    },
+    "relative_root_translation_error": {
+      "mean": 0.24145499782165525,
+      "std": 0.0
+    },
+    "relative_orientation_error": {
+      "mean": 0.5762486095820439,
+      "std": 0.0
+    },
+    "contact_error": {
+      "mean": 0.3782830087546815,
+      "std": 0.0
+    },
+    "contact_mask_ratio": {
+      "mean": 0.013296089073418619,
+      "std": 0.0
+    }
+  },
+  "latency": {
+    "model_inference_seconds_per_sample_mean": 0.08109581595210913,
+    "model_inference_seconds_per_sample_std": 0.0
+  },
+  "checkpoint": "save/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_ldm_inter_fidretrain_s0_5000/model000004000.pt",
+  "use_ddim": true,
+  "timestep_respacing": "ddim50",
+  "guidance_scale": 1.0,
+  "multimodality": null,
+  "created_at": "2026-11-26T06:17:00.386981Z"
+}

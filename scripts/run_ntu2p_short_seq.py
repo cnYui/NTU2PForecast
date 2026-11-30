@@ -20,9 +20,10 @@ from scripts.run_ntu2p_interhuman_pretrain import GAIN, OUT as IHPRE_OUT, flow_a
 from scripts.run_ntu2p_jitflow import FD2_ADDONS, PROTOCOLS, PYTHON, SAVE, common_args, run, say
 from scripts.run_ntu2p_label_clean import CASES, row
 from scripts.run_ntu2p_turn_start import fmt, mean_rows
+from utils.paths import CACHE_SHORT_SUBJVAL, resolve_legacy_args
 
 PROTOCOL = PROTOCOLS["subjval"]
-SHORT_CACHE = "results/forecasting/ntu120_label/ntu2p_short_seq_cache_subjval"
+SHORT_CACHE = CACHE_SHORT_SUBJVAL
 STEPS = 10000
 ARM = "S"
 OUT = SUB / "shortseq"
@@ -109,7 +110,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     parser.add_argument("--ihpre_pid", type=int, default=None, help="InterHuman 驱动 PID：其存活时按共卡规则排队")
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     OUT.mkdir(parents=True, exist_ok=True)
     schedule(opts.seeds, opts.ihpre_pid)
 

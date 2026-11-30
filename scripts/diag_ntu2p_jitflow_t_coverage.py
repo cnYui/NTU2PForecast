@@ -6,8 +6,9 @@ import argparse, json, random, torch
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import NTU2PXYZSeqCache, NTU2PXYZTrainSampler, eval_windows
 from model.forecasting_ntu2p_jitflow import load_ntu2p_jitflow_checkpoint
 from train.train_ntu2p_jitflow import flow_loss
+from utils.paths import CACHE_SUBJVAL
 ck = "save/forecasting/ntu120_label/ntu2p_jitflow_subjval_J1_s0_5000/ema/model000005000.pt"
-cache = NTU2PXYZSeqCache.load("results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval", "train", device="cuda:0")
+cache = NTU2PXYZSeqCache.load(CACHE_SUBJVAL, "train", device="cuda:0")
 w = eval_windows(cache)
 idx = torch.arange(0, len(cache), 7)[:128]
 obs, tgt, act = w["obs_xyz"][idx], w["target_xyz"][idx], w["action"][idx]

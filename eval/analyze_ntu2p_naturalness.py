@@ -37,6 +37,7 @@ from utils.ntu2p_naturalness import (
     per_sample_values,
     to_scene_coords,
 )
+from utils.paths import MANIFEST_ORIGINAL, resolve_legacy_args
 
 NTU2P_ACTION_NAMES = (
     "punching/slapping", "kicking", "pushing", "pat on back", "point finger", "hugging",
@@ -367,7 +368,7 @@ def build_arg_parser():
     parser.add_argument("--pred_name", default="model")
     parser.add_argument("--output_dir", required=True)
     parser.add_argument("--save_arrays", default=None, help="保存 obs/target/methods/actions/meta，供审查图脚本与复现使用")
-    parser.add_argument("--manifest_path", default="results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json")
+    parser.add_argument("--manifest_path", default=MANIFEST_ORIGINAL)
     parser.add_argument("--train_data_path", default="dataset/ntu120/smplx/conditioned/xsub.train.h5")
     parser.add_argument("--test_data_path", default="dataset/ntu120/smplx/conditioned/xsub.test.h5")
     parser.add_argument("--split", choices=("val", "test"), default="val")
@@ -381,4 +382,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    analyze(build_arg_parser().parse_args())
+    analyze(resolve_legacy_args(build_arg_parser().parse_args()))

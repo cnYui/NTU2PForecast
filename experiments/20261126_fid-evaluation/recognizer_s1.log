@@ -1,0 +1,24 @@
+{"step": 500, "train_loss": 0.7972264485359192, "val_top1": 0.8340080976486206, "val_top5": 0.9676113128662109, "val_balanced": 0.5772196459770202, "epoch": 19, "best_step": 500}
+{"step": 1000, "train_loss": 0.19974849490076305, "val_top1": 0.8542510271072388, "val_top5": 0.9676113128662109, "val_balanced": 0.624027727842331, "epoch": 38, "best_step": 1000}
+{"step": 1500, "train_loss": 0.08317796918004751, "val_top1": 0.8582996129989624, "val_top5": 0.9716598987579346, "val_balanced": 0.6415575063228607, "epoch": 57, "best_step": 1500}
+{"step": 2000, "train_loss": 0.0623506693225354, "val_top1": 0.8704453706741333, "val_top5": 0.9757084846496582, "val_balanced": 0.6565610599517823, "epoch": 75, "best_step": 2000}
+{"step": 2500, "train_loss": 0.02831660423008725, "val_top1": 0.8785424828529358, "val_top5": 0.9757084846496582, "val_balanced": 0.6602676451206207, "epoch": 94, "best_step": 2500}
+{"step": 3000, "train_loss": 0.030608094020280988, "val_top1": 0.8582996129989624, "val_top5": 0.9635627269744873, "val_balanced": 0.6877489393949509, "epoch": 113, "best_step": 2500}
+{"step": 3500, "train_loss": 0.018842198551632463, "val_top1": 0.8744939565658569, "val_top5": 0.9635627269744873, "val_balanced": 0.6404059898853302, "epoch": 132, "best_step": 2500}
+{"step": 4000, "train_loss": 0.01963556161057204, "val_top1": 0.8825910687446594, "val_top5": 0.9716598987579346, "val_balanced": 0.6606312799453735, "epoch": 150, "best_step": 4000}
+{"step": 4500, "train_loss": 0.020855975554091855, "val_top1": 0.8947368264198303, "val_top5": 0.9838056564331055, "val_balanced": 0.7037246966362, "epoch": 169, "best_step": 4500}
+{"step": 5000, "train_loss": 0.021638665084377864, "val_top1": 0.8866396546363831, "val_top5": 0.9757084846496582, "val_balanced": 0.6807913637161255, "epoch": 188, "best_step": 4500}
+{"step": 5500, "train_loss": 0.014280446480843239, "val_top1": 0.8744939565658569, "val_top5": 0.9797570705413818, "val_balanced": 0.6502691757678986, "epoch": 206, "best_step": 4500}
+{"step": 6000, "train_loss": 0.011100729670142756, "val_top1": 0.8582996129989624, "val_top5": 0.9797570705413818, "val_balanced": 0.6248059916496277, "epoch": 225, "best_step": 4500}
+{"step": 6500, "train_loss": 0.011094130859069991, "val_top1": 0.9149797558784485, "val_top5": 0.9878542423248291, "val_balanced": 0.7120833158493042, "epoch": 244, "best_step": 6500}
+{"step": 7000, "train_loss": 0.011948041519499384, "val_top1": 0.829959511756897, "val_top5": 0.9716598987579346, "val_balanced": 0.5886206930875778, "epoch": 263, "best_step": 6500}
+{"step": 7500, "train_loss": 0.015314398044371047, "val_top1": 0.9068825840950012, "val_top5": 0.9878542423248291, "val_balanced": 0.7134434032440186, "epoch": 281, "best_step": 6500}
+{"step": 8000, "train_loss": 0.010375491867423989, "val_top1": 0.8947368264198303, "val_top5": 0.9878542423248291, "val_balanced": 0.6735040068626403, "epoch": 300, "best_step": 6500}
+{"step": 8500, "train_loss": 0.005898654868709855, "val_top1": 0.8906882405281067, "val_top5": 0.9919028282165527, "val_balanced": 0.7170580291748047, "epoch": 319, "best_step": 6500}
+{"step": 9000, "train_loss": 0.006921134432108374, "val_top1": 0.862348198890686, "val_top5": 0.9716598987579346, "val_balanced": 0.6610459101200103, "epoch": 338, "best_step": 6500}
+{"step": 9500, "train_loss": 0.006898717724863673, "val_top1": 0.898785412311554, "val_top5": 0.9878542423248291, "val_balanced": 0.7293974256515503, "epoch": 356, "best_step": 6500}
+{"step": 10000, "train_loss": 0.014934602086199447, "val_top1": 0.9068825840950012, "val_top5": 0.9838056564331055, "val_balanced": 0.7379832816123962, "epoch": 375, "best_step": 6500}
+{"checkpoint": "save/forecasting/ntu120_label/ntu2p_fid_recognizer_stgcn_s1/recognizer.pt", "sha256": "87c9759fa23caf36475a0d1bd2f4cb310b07b8a48f1202664d898687cb38bf2c", "best_step": 6500, "val_top1": 0.9149797558784485, "gate_thresholds": {"top1_acc": 0.8, "top5_acc": 0.9, "balanced_acc": 0.55}, "gate": {"top1_acc": true, "top5_acc": true, "balanced_acc": true}, "passes_gate": true, "created_at": "2026-11-26T05:01:18.402550Z"}
+test GT top1/top5/balanced: 0.8970 / 0.9800 / 0.7138
+/home/rpartx3080/.local/micromamba/envs/regennet/lib/python3.7/site-packages/torch/nn/modules/container.py:435: UserWarning: Setting attributes on ParameterList is not supported.
+  warnings.warn("Setting attributes on ParameterList is not supported.")

@@ -16,6 +16,7 @@ from scripts.run_ntu2p_bandflow import eval_readout
 from scripts.run_ntu2p_footloss import decide, full_row, gait_level
 from scripts.run_ntu2p_jitflow import BASE, PROTOCOLS, say
 from utils.ntu2p_naturalness import aggregate_stats, compute_naturalness_stats
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 MODELS = ("BR", "FS", "FC", "FH", "FHS")
 TEMPERATURES = (0.3, 0.5)
@@ -30,7 +31,7 @@ def tag(temperature, sample_seed):
 
 
 def checkpoint(name, seed):
-    return Path("save/forecasting/ntu120_label/ntu2p_bandflow_subjval_{}_s{}_10000/ema/model000010000.pt".format(name, seed))
+    return resolve_legacy("save/forecasting/ntu120_label/ntu2p_bandflow_subjval_{}_s{}_10000/ema/model000010000.pt".format(name, seed))
 
 
 def job(opts, out, name, temperature, sample_seed):
@@ -74,7 +75,7 @@ def judge(cand, ref):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=0)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     sub = BASE / "ntu2p_jitflow" / "subjval"
     out = sub / "footloss_sample_s{}".format(opts.seed)
     out.mkdir(parents=True, exist_ok=True)

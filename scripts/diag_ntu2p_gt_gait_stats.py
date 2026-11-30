@@ -22,6 +22,7 @@ from utils.ntu2p_naturalness import (
     gt_contact_mask,
     walk_mask,
 )
+from utils.paths import CACHE_SUBJVAL, MANIFEST_SUBJVAL, resolve_legacy_args
 
 
 # NTU 骨架拟合抖动会把接触切成 1–2 帧的碎片（未去抖时中位步长只有 7 cm），3 帧 = 0.15 s。
@@ -63,10 +64,10 @@ def quantiles(values):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--manifest_path", default="results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json")
-    parser.add_argument("--cache_dir", default="results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval")
+    parser.add_argument("--manifest_path", default=MANIFEST_SUBJVAL)
+    parser.add_argument("--cache_dir", default=CACHE_SUBJVAL)
     parser.add_argument("--output", default="results/forecasting/ntu120_label/ntu2p_gait/gt_gait_stats_train.json")
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     windows = eval_windows(NTU2PXYZSeqCache.load(opts.cache_dir, "train", manifest_path=opts.manifest_path))
     obs, target = windows["obs_xyz"].double(), windows["target_xyz"].double()
     frame = estimate_scene_frame(torch.cat((obs, target), dim=1))

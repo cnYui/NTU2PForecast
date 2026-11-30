@@ -23,6 +23,7 @@ from model.rotation2xyz import Rotation2xyz_x
 from utils.fixseed import fixseed
 from utils.ntu_2p_rot6d import ntu_2p_rot6d_to_xyz
 from utils.ntu_smplx_2p_xyz import copy_last_xyz, local_pose, root_positions
+from utils.paths import MANIFEST_ORIGINAL, resolve_legacy_args
 
 CURVES = ("mpjpe", "root", "local", "rel_root")
 TITLES = {
@@ -127,14 +128,14 @@ def main():
     parser.add_argument("--split", choices=("val", "test"), default="val")
     parser.add_argument("--output_json", required=True)
     parser.add_argument("--output_png", required=True)
-    parser.add_argument("--manifest_path", default="results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json")
+    parser.add_argument("--manifest_path", default=MANIFEST_ORIGINAL)
     parser.add_argument("--train_data_path", default="dataset/ntu120/smplx/conditioned/xsub.train.h5")
     parser.add_argument("--test_data_path", default="dataset/ntu120/smplx/conditioned/xsub.test.h5")
     parser.add_argument("--obs_len", type=int, default=10)
     parser.add_argument("--pred_len", type=int, default=50)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--device", default="cuda:0")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
 
     checkpoints = OrderedDict(item.split("=", 1) for item in args.checkpoint)
     count, curves = compute_curves(args, checkpoints)

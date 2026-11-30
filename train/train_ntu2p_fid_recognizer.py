@@ -20,14 +20,15 @@ from data_loaders.forecasting.ntu2p_xyz_seq_cache import NTU2PXYZSeqCache, NTU2P
 from model.ntu2p_stgcn import FID_JOINTS, XYZSTGCN, recognizer_input
 from train.train_ntu2p_v2 import _device
 from utils.fixseed import fixseed
+from utils.paths import CACHE_ORIGINAL, CACHE_SUBJVAL, MANIFEST_ORIGINAL, MANIFEST_SUBJVAL, resolve_legacy_args
 
 NUM_ACTIONS = 26
 # 项目已有的识别门槛（ReGenNet eval/action_xyz_classifier.py 的 GATE_THRESHOLDS）。
 GATE_THRESHOLDS = OrderedDict([("top1_acc", 0.80), ("top5_acc", 0.90), ("balanced_acc", 0.55)])
-SUBJVAL_MANIFEST = "results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"
-SUBJVAL_CACHE = "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval"
-ORIGINAL_MANIFEST = "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"
-ORIGINAL_CACHE = "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache"
+SUBJVAL_MANIFEST = MANIFEST_SUBJVAL
+SUBJVAL_CACHE = CACHE_SUBJVAL
+ORIGINAL_MANIFEST = MANIFEST_ORIGINAL
+ORIGINAL_CACHE = CACHE_ORIGINAL
 
 
 def classification_metrics(logits, labels, num_class=NUM_ACTIONS):
@@ -170,4 +171,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    train(build_arg_parser().parse_args())
+    train(resolve_legacy_args(build_arg_parser().parse_args()))

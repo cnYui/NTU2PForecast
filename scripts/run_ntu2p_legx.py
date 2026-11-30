@@ -11,6 +11,7 @@ from collections import OrderedDict
 from scripts.run_ntu2p_bandflow import CANDIDATES, FLOW_BASE, eval_readout, train_candidate
 from scripts.run_ntu2p_jitflow import BASE, PROTOCOLS, say, score_row
 from scripts.run_ntu2p_jointgraph import PLANNER, row
+from utils.paths import resolve_legacy_args
 
 CANDIDATES["XL"] = FLOW_BASE + ["--flow_kwargs", json.dumps({"local_k": 11, "leg_xattn": True}),
                                 "--flow_recipe_weight", "1.0", "--flow_recipe_t_min", "0.5"]
@@ -51,7 +52,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--steps", type=int, default=10000)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     opts.protocol = "subjval"
     protocol = PROTOCOLS["subjval"]
     out = BASE / "ntu2p_jitflow" / "subjval" / "legx_s{}".format(opts.seed)

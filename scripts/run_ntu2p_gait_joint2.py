@@ -14,6 +14,7 @@ from scripts.run_ntu2p_bandflow import CANDIDATES
 from scripts.run_ntu2p_gait_joint import COLUMNS, EXTRA_GAIT, SUB, br_checkpoint, evaluate, pgait_checkpoint, row
 from scripts.run_ntu2p_footloss import decide
 from scripts.run_ntu2p_jitflow import FD2_ADDONS, PROTOCOLS, PYTHON, S2_5_RECIPE, SAVE, common_args, run, say
+from utils.paths import resolve_legacy_args
 
 PROTOCOL = PROTOCOLS["subjval"]
 START_STEP = 5000
@@ -74,7 +75,7 @@ def judge(per_seed, means):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     with ThreadPoolExecutor(max_workers=len(opts.seeds)) as pool:
         per_seed = OrderedDict(pool.map(seed_job, opts.seeds))
     means = mean_rows(per_seed)

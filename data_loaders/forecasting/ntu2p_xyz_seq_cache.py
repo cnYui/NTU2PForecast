@@ -23,11 +23,12 @@ from data_loaders.forecasting.ntu_2p_diffusion import (
     DEFAULT_PRED_LEN,
     load_ntu_2p_diffusion_manifest,
 )
+from utils.paths import CACHE_ORIGINAL
 
 
 CACHE_FORMAT_VERSION = 1
 CACHE_REPRESENTATION = "two_person_rot6d_fk_xyz_full_sequence"
-DEFAULT_CACHE_DIR = "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache"
+DEFAULT_CACHE_DIR = CACHE_ORIGINAL
 # 增广用独立随机流，保证开关增广时序列与起点的抽样顺序不变（可配对比较）。
 AUGMENT_SEED_OFFSET = 7919
 # 聚焦过采样同样独立：关闭时不消耗任何随机数，开启时未被替换的槽位仍与原抽样一致。

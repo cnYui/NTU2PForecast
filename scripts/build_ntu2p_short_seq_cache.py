@@ -15,8 +15,9 @@ from data_loaders.forecasting.ntu_2p_diffusion import load_ntu_2p_diffusion_mani
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import CACHE_FORMAT_VERSION, CACHE_REPRESENTATION, cache_file_path
 from model.rotation2xyz import Rotation2xyz_x
 from scripts.build_ntu2p_xyz_seq_cache import _device, _sequence_xyz
+from utils.paths import CACHE_SHORT_SUBJVAL, MANIFEST_SUBJVAL, resolve_legacy_args
 
-DEFAULT_MANIFEST = "results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json"
+DEFAULT_MANIFEST = MANIFEST_SUBJVAL
 MIN_LEN, FULL_WINDOW = 30, 60  # 观测 10 帧 + 至少 20 帧（1 s）可监督的未来
 
 
@@ -63,9 +64,9 @@ def build(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest_path", default=DEFAULT_MANIFEST)
-    parser.add_argument("--output_dir", default="results/forecasting/ntu120_label/ntu2p_short_seq_cache_subjval")
+    parser.add_argument("--output_dir", default=CACHE_SHORT_SUBJVAL)
     parser.add_argument("--device", default="cuda:0")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     os.makedirs(args.output_dir, exist_ok=True)
     build(args)
 

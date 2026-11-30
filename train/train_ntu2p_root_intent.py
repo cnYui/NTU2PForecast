@@ -17,6 +17,7 @@ from model.ntu2p_root_intent import RootIntent, wrap
 from train.train_ntu2p_phase_gait import log, sample_windows
 from utils.fixseed import fixseed
 from utils.ntu2p_canonical import NTU2PSceneAugment
+from utils.paths import CACHE_SUBJVAL, MANIFEST_SUBJVAL, resolve_legacy_args
 
 PERSONAL_SPACE_M = 0.5
 
@@ -49,8 +50,8 @@ def feature_stats(model, cache, opts, gen):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--save_dir", required=True)
-    parser.add_argument("--cache_dir", default="results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval")
-    parser.add_argument("--manifest_path", default="results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json")
+    parser.add_argument("--cache_dir", default=CACHE_SUBJVAL)
+    parser.add_argument("--manifest_path", default=MANIFEST_SUBJVAL)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--modes", type=int, default=6)
@@ -65,7 +66,7 @@ def main():
     parser.add_argument("--choice_weight", type=float, default=0.5)
     parser.add_argument("--space_weight", type=float, default=10.0)
     parser.add_argument("--mirror_prob", type=float, default=0.5)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     if not opts.device.startswith("cuda") or not torch.cuda.is_available():
         raise RuntimeError("意图模块训练必须显式使用可用的 CUDA 设备")
     fixseed(opts.seed)

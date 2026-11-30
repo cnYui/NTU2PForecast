@@ -15,6 +15,7 @@ import torch
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import NTU2PXYZSeqCache, eval_windows, iter_eval_batches
 from model.forecasting_ntu2p_jitflow import NTU2PJiTFlow
 from utils.ntu_smplx_2p_xyz import compute_ntu_xyz_metrics, dct_band_energies
+from utils.paths import CACHE_SUBJVAL, MANIFEST_SUBJVAL, resolve_legacy_args
 
 # 设计 3.1：Δoracle xyz_mse 超过 FD2 H-val xyz_mse 的 2% 时改用 K=14。
 FD2_HVAL_XYZ_MSE = 0.019382804921261373
@@ -41,13 +42,13 @@ def oracle(cache, local_k, batch_size, device):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--manifest_path", default="results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json")
-    parser.add_argument("--cache_dir", default="results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval")
+    parser.add_argument("--manifest_path", default=MANIFEST_SUBJVAL)
+    parser.add_argument("--cache_dir", default=CACHE_SUBJVAL)
     parser.add_argument("--ks", type=int, nargs="+", default=[11, 14, 20])
     parser.add_argument("--batch_size", type=int, default=64)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--output", default="results/forecasting/ntu120_label/ntu2p_bandflow/oracle_train.json")
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     device = torch.device(opts.device)
     cache = NTU2PXYZSeqCache.load(opts.cache_dir, "train", manifest_path=opts.manifest_path, device=device)
     rows = OrderedDict(("K{}".format(k), oracle(cache, k, opts.batch_size, device)) for k in opts.ks)

@@ -15,9 +15,10 @@ from eval.analyze_ntu2p_naturalness import NTU2P_ACTION_NAMES
 from model.forecasting_ntu2p_jitflow import NUM_LOCAL, V_DENOM_MIN, load_ntu2p_jitflow_checkpoint
 from utils.ntu2p_canonical import canonical_frame, to_canonical
 from utils.ntu2p_naturalness import SMPLX_PARENTS
+from utils.paths import resolve_legacy, resolve_legacy_args
 
-ARRAYS = "results/forecasting/ntu120_label/ntu2p_bandflow/compare_page/arrays_planner.pt"
-BR_CKPT = "save/forecasting/ntu120_label/ntu2p_bandflow_subjval_BR_s0_10000/ema/model000010000.pt"
+ARRAYS = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_bandflow/compare_page/arrays_planner.pt"))
+BR_CKPT = str(resolve_legacy("save/forecasting/ntu120_label/ntu2p_bandflow_subjval_BR_s0_10000/ema/model000010000.pt"))
 BODY = 22
 STATE_STEPS = (0, 4, 8, 12, 16, 20)
 
@@ -63,7 +64,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cases", type=int, nargs="+", default=[28, 10])
     parser.add_argument("--output", default="results/forecasting/ntu120_label/ntu2p_bandflow/arch_page/demo.json")
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     torch.set_grad_enabled(False)
     arrays = torch.load(ARRAYS, map_location="cpu")
     model, _ = load_ntu2p_jitflow_checkpoint(BR_CKPT, "cpu")

@@ -24,10 +24,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import DEFAULT_CACHE_DIR
 from scripts.run_ntu2p_articulation_stage1 import BASELINE, MANIFEST, _log
+from utils.paths import RETRIEVAL_BANK_DIR, resolve_legacy, resolve_legacy_args
 
 SAVE_ROOT = "save/forecasting/ntu120_label"
 SUMMARY_DIR = "results/forecasting/ntu120_label/ntu2p_v2_screen"
-DEFAULT_RETRIEVAL_BANK = "results/forecasting/ntu120_label/ntu2p_retrieval_bank/train_retrieval_bank.pt"
+DEFAULT_RETRIEVAL_BANK = RETRIEVAL_BANK_DIR + "/train_retrieval_bank.pt"
 SEEDS = (0, 1, 2)
 SCREEN_STEPS = 5000
 FINAL_STEPS = 10000
@@ -195,7 +196,7 @@ _RUN_PREFIX = ["ntu2p_v2"]
 
 
 def run_dir(name, seed, steps, save_root=SAVE_ROOT):
-    return os.path.join(save_root, "{}_{}_s{}_{}".format(_RUN_PREFIX[0], name, seed, steps))
+    return str(resolve_legacy(os.path.join(save_root, "{}_{}_s{}_{}".format(_RUN_PREFIX[0], name, seed, steps))))
 
 
 def eval_json(checkpoint_dir, steps, split="val"):
@@ -761,11 +762,12 @@ def main():
     parser.add_argument("--dry_run", action="store_true")
     parser.add_argument("--allow_cpu_for_smoke_test", action="store_true", help="仅冒烟测试：透传给训练与评估入口")
     parser.add_argument("--extra_train_args", nargs=argparse.REMAINDER, default=[], help="仅冒烟测试：追加到训练命令末尾")
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     _RUN_PREFIX[0] = opts.run_prefix
     # 换划分时汇总必须与原协议分开，否则两个协议的 summary_10000 会互相覆盖。
     if opts.summary_dir is None:
         opts.summary_dir = SUMMARY_DIR if opts.run_prefix == "ntu2p_v2" else os.path.join(os.path.dirname(SUMMARY_DIR), opts.run_prefix + "_screen")
+        opts.summary_dir = str(resolve_legacy(opts.summary_dir))
     opts.smoke_args = ["--allow_cpu_for_smoke_test"] if opts.allow_cpu_for_smoke_test else []
     # --test_config 不依赖 --stage：否则默认 Stage 1 会让唯一一次 test 落在 5000 step 的筛选 checkpoint 上。
     steps = opts.steps or (FINAL_STEPS if (opts.stage == 3 or opts.test_config) else SCREEN_STEPS)
@@ -794,7 +796,8 @@ def main():
     if not opts.dry_run:
         # 汇总覆盖同一 step 数下所有已完成的配置（Stage 1 与 Stage 2 同为 5000 step，合在一张表里）。
         prefix = _RUN_PREFIX[0] + "_"
-        known = sorted({entry[len(prefix):].rsplit("_s", 1)[0] for entry in os.listdir(opts.save_root)
+        # 旧 save 根目录迁移后不存在：已完成配置只按本次传入的配置汇总。
+        known = sorted({entry[len(prefix):].rsplit("_s", 1)[0] for entry in (os.listdir(opts.save_root) if os.path.isdir(opts.save_root) else [])
                         if entry.startswith(prefix) and entry.endswith("_{}".format(steps))})
         ordered = list(OrderedDict.fromkeys([CONTROL] + configs + known))
         filename = "summary" if steps == SCREEN_STEPS else "summary_{}".format(steps)

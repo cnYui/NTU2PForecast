@@ -1,12 +1,13 @@
 __pycache__/
 *.pyc
-# 权重与训练产物不入库；参照权重来自 ReGenNet，可按 AGENTS.md 重新复制。
-save/
-# 指向 ReGenNet 的只读软链接
+# 每个 run 的 train/（权重、参数、训练日志）不入库；参照权重来自 ReGenNet，可按 AGENTS.md 重新复制。
+runs/*/train/
+# 指向 ReGenNet 的只读软链接与派生缓存
 /dataset
 /body_models
-results/forecasting/ntu120_label/ntu2p_xyz_seq_cache
-results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval
+data/caches/
 *.pt
 *.png
 *.mp4
+# 视频封面、抽帧等派生图片（说明页已入库的封面保留跟踪）
+*.jpg

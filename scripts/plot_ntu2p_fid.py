@@ -11,6 +11,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from utils.paths import resolve_legacy_args
 
 LABELS = {
     "copy-last": "copy-last",
@@ -84,4 +85,4 @@ if __name__ == "__main__":
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--title", default="MPJPE 与 FID（原协议 test，1253 条）")
-    main(parser.parse_args())
+    main(resolve_legacy_args(parser.parse_args()))
