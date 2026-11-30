@@ -1,3 +1,28 @@
+<!-- prune:keep -->
+
+# 入口精简：删除 AGENTS.md，CLAUDE.md 只留目录与命名规范（NTU2PForecast）
+
+## 起因
+
+2026-11-30 用户先让 ReGenNet 删除 AGENTS.md、只保留最简的目录与命名规范（ReGenNet PR #48），随后要求“NTU2PForecast 的入口也同样精简”。ReGenNet 那次精简后，审查提醒提交流程等约束只剩在归档里；用户确认保持最简，不再加回。
+
+## 决定
+
+- **入口**：删除 `AGENTS.md`；`CLAUDE.md` 由指向它的软链接改为普通文件，只写最简的目录与命名规范。
+- **归档**：原入口全文照抄在本文末尾。项目定位、稳定约束、环境与数据、实验协议、当前研究入口等节，以后只在这里查。
+- **原 AGENTS.md 取哪一版**：#8（JL 联合训练）从 #7 的 2e29b25 切出，没有 #7 后来的 d2d3f0d。本分支先合并两者，以合并后的 AGENTS.md 为准，这样本 PR 合入时不会与 #7、#8 对 AGENTS.md 的修改冲突。合并后的版本与主工作区中两者叠加的 AGENTS.md 逐字节相同。
+- **其它引用**：`.gitignore` 注释里“参照权重可按 AGENTS.md 重新复制”改为指向本文。本仓库没有 CI 和每日清理脚本，不需要改别的代码。
+
+## 验证
+
+- 本文末尾代码块与删除前的 AGENTS.md 逐字节一致（`diff` 无差异）。
+- 合并 #7、#8 后的 AGENTS.md 与 `train/train_ntu2p_jitflow.py`，都与主工作区里两者叠加后的文件逐字节相同。
+- 除历史 context 文档外，仓库里已没有引用 AGENTS.md 的文件（`git grep`）。
+- 本提交只改 `CLAUDE.md`、`AGENTS.md`、`.gitignore` 与本文，不含数据、权重或密钥。
+
+## 原 AGENTS.md 全文（删除前，#8 ece7c7d 合并 #7 d2d3f0d 后，112 行）
+
+````markdown
 # NTU2PForecast AI 入口
 
 > **只修改 `AGENTS.md`。** `CLAUDE.md` 是指向本文件的软链接（Claude Code 读 `CLAUDE.md`，Codex 等读 `AGENTS.md`）；不要编辑、删除或替换 `CLAUDE.md`。
@@ -110,3 +135,4 @@
 - 2026-11-07 ~ 11-14 会话的完整上下文（用户原话、PGait 并入主线、PR #2–#4 与 ReGenNet #38、说明页与视频、BR 含义答疑、走向诊断、RootIntent v1、待办）：`docs/ai/context/20261114-203409-session-context-20261107-20261114.md`。
 - 2026-11-02 ~ 11-04 会话的完整上下文（用户原话、决定、数字、产物、待办）：`docs/ai/context/20261104-173814-session-context-20261102-20261104.md`。
 - STG 去噪器（J3/J4/B/BR）的训练在 GPU 上不是逐位确定的（FD2 是），见提取记录。
+````
