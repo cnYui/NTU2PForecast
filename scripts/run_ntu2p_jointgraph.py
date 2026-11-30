@@ -14,6 +14,7 @@ from pathlib import Path
 import torch
 
 from scripts.run_ntu2p_bandflow import BASE, PROTOCOLS, eval_readout, say, train_candidate
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 READOUTS = OrderedDict([("ode0plan", 0.0), ("t03plan", 0.3)])
 PLANNER = ("--foot_planner",)
@@ -36,7 +37,7 @@ def job(opts, name, out):
     protocol = PROTOCOLS["subjval"]
     log = out / "{}.log".format(name)
     if name == "BR":
-        checkpoint = Path("save/forecasting/ntu120_label/ntu2p_bandflow_subjval_BR_s{}_10000/ema/model000010000.pt".format(opts.seed))
+        checkpoint = resolve_legacy("save/forecasting/ntu120_label/ntu2p_bandflow_subjval_BR_s{}_10000/ema/model000010000.pt".format(opts.seed))
     else:
         checkpoint = train_candidate(opts, name, opts.seed, protocol, log)
     say("评价 {}".format(name))
@@ -122,7 +123,7 @@ def main():
     parser.add_argument("--steps", type=int, default=10000)
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--seed", type=int, default=0)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     opts.protocol = "subjval"
     out = BASE / "ntu2p_jitflow" / "subjval" / "jointgraph_s{}".format(opts.seed)
     out.mkdir(parents=True, exist_ok=True)

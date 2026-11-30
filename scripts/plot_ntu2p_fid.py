@@ -11,6 +11,10 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
+from utils.paths import resolve_legacy_args
 
 LABELS = {
     "copy-last": "copy-last",
@@ -84,4 +88,4 @@ if __name__ == "__main__":
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--title", default="MPJPE 与 FID（原协议 test，1253 条）")
-    main(parser.parse_args())
+    main(resolve_legacy_args(parser.parse_args()))

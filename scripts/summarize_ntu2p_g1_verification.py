@@ -10,8 +10,9 @@ from collections import OrderedDict
 from pathlib import Path
 
 from scripts.run_ntu2p_jointgraph import row
+from utils.paths import LegacyPath
 
-BASE = Path("results/forecasting/ntu120_label/ntu2p_jitflow/subjval")
+BASE = LegacyPath("results/forecasting/ntu120_label/ntu2p_jitflow/subjval")
 CONFIRM_SEEDS, ALL_SEEDS = (1, 2), (0, 1, 2)
 
 

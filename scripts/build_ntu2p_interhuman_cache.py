@@ -22,6 +22,7 @@ from data_loaders.forecasting.ntu2p_xyz_seq_cache import CACHE_FORMAT_VERSION, C
 from model.rotation2xyz import Rotation2xyz_x
 from utils.ntu2p_canonical import NTU2P_DATASET_UP
 from utils.ntu_2p_rot6d import ntu_2p_rot6d_to_xyz, raw_ntu_2p_to_rot6d
+from utils.paths import CACHE_INTERHUMAN, resolve_legacy_args
 
 SOURCE_FPS, TARGET_FPS = 60, 20
 STRIDE = SOURCE_FPS // TARGET_FPS
@@ -95,9 +96,9 @@ def build(ids, root, converter, device, rotation, split):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default="dataset/interhuman")
-    parser.add_argument("--output_dir", default="results/forecasting/ntu120_label/ntu2p_interhuman_xyz_cache")
+    parser.add_argument("--output_dir", default=CACHE_INTERHUMAN)
     parser.add_argument("--device", default="cuda:0")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
     device = torch.device(args.device)
     if device.type != "cuda" or not torch.cuda.is_available():
         raise RuntimeError("FK 须与 NTU 缓存一样在 CUDA 上做：--device cuda:0")

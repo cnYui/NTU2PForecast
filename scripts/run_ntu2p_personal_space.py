@@ -13,6 +13,7 @@ from scripts.run_ntu2p_gait_joint import COLUMNS, SUB, br_checkpoint, evaluate, 
 from scripts.run_ntu2p_footloss import decide
 from scripts.run_ntu2p_jitflow import FD2_ADDONS, PROTOCOLS, PYTHON, S2_5_RECIPE, SAVE, common_args, run, say
 from scripts.run_ntu2p_root_intent import root_row
+from utils.paths import resolve_legacy_args
 
 PROTOCOL = PROTOCOLS["subjval"]
 ROOT_COLUMNS = ("R1", "R2", "R3", "R4")
@@ -45,7 +46,7 @@ def main():
     parser.add_argument("--steps", type=int, default=3000)
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--weight", type=float, default=100.0)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     out = SUB / "personal_space_s{}".format(opts.seed)
     out.mkdir(parents=True, exist_ok=True)
     joint = SUB / "gaitjoint_s{}".format(opts.seed)

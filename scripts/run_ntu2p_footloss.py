@@ -16,6 +16,7 @@ from pathlib import Path
 from scripts.run_ntu2p_bandflow import CANDIDATES, FLOW_BASE, eval_readout, train_candidate
 from scripts.run_ntu2p_jitflow import BASE, PROTOCOLS, say
 from scripts.run_ntu2p_jointgraph import PLANNER, row
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 RECIPE = ["--flow_recipe_weight", "1.0", "--flow_recipe_t_min", "0.5"]
 CANDIDATES["FS"] = FLOW_BASE + ["--flow_kwargs", json.dumps({"local_k": 11})] + RECIPE + ["--foot_loss_weight", "1.0"]
@@ -65,7 +66,7 @@ def job(opts, name, out):
     protocol = PROTOCOLS["subjval"]
     log = out / "{}.log".format(name)
     if name == "BR":
-        checkpoint = Path("save/forecasting/ntu120_label/ntu2p_bandflow_subjval_BR_s{}_10000/ema/model000010000.pt".format(opts.seed))
+        checkpoint = resolve_legacy("save/forecasting/ntu120_label/ntu2p_bandflow_subjval_BR_s{}_10000/ema/model000010000.pt".format(opts.seed))
     else:
         checkpoint = train_candidate(opts, name, opts.seed, protocol, log)
     say("评价 {}".format(name))
@@ -78,7 +79,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--steps", type=int, default=10000)
     parser.add_argument("--round", type=int, choices=(1, 2), default=1)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     opts.protocol = "subjval"
     sub = BASE / "ntu2p_jitflow" / "subjval"
     names = ROUNDS[opts.round]

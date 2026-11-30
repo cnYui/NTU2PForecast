@@ -20,6 +20,7 @@ from scripts.run_ntu2p_footloss_sample import seed_row
 from scripts.run_ntu2p_gait_joint import COLUMNS, EXTRA_GAIT, SUB, evaluate, pgait_checkpoint
 from scripts.run_ntu2p_jitflow import FD2_ADDONS, PROTOCOLS, PYTHON, S2_5_RECIPE, SAVE, common_args, run, say
 from utils.ntu2p_turn_start import start_flags
+from utils.paths import resolve_legacy_args
 
 PROTOCOL = PROTOCOLS["subjval"]
 STEPS = 10000
@@ -145,7 +146,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     parser.add_argument("--workers", type=int, default=3)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     tasks = [(arm, seed) for seed in opts.seeds for arm in ARMS]
     with ThreadPoolExecutor(max_workers=opts.workers) as pool:
         list(pool.map(job, tasks))

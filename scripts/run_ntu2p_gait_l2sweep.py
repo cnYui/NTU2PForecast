@@ -10,6 +10,7 @@ from collections import OrderedDict
 
 from scripts.run_ntu2p_gait_joint import COLUMNS, SUB, br_checkpoint, evaluate, judge, pgait_checkpoint, row
 from scripts.run_ntu2p_jitflow import PYTHON, SAVE, run, say
+from utils.paths import resolve_legacy_args
 
 WEIGHTS = (10.0, 30.0)
 V4B_ARGS = ["--ground_aware", "--penetration_weight", "10", "--obs_recon_weight", "1.0", "--f_steps", "12000", "--obs_pose_input",
@@ -28,7 +29,7 @@ def train(weight, seed, log):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=0)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     out = SUB / "gait_l2sweep_s{}".format(opts.seed)
     out.mkdir(parents=True, exist_ok=True)
     log = out / "driver.log"

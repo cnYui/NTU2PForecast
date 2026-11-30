@@ -12,12 +12,13 @@ from pathlib import Path
 import torch
 
 from utils.ntu2p_canonical import estimate_up
+from utils.paths import LegacyPath
 
 PELVIS = 0
 FPS = 20.0
 MOVING_M = 0.5  # 与审查视频选步行窗的口径一致
 OVERLAP_M = 0.35
-BASE = Path("results/forecasting/ntu120_label/ntu2p_jitflow")
+BASE = LegacyPath("results/forecasting/ntu120_label/ntu2p_jitflow")
 OUT = BASE / "root_direction_diag"
 # 26 类双人动作（manifest 的 A001–A026 依次对应 NTU120 的 A050–A060、A106–A120），已用审查例的动作名核对。
 ACTION_NAMES = ["punch", "kick", "push", "pat back", "point finger", "hug", "give object", "touch pocket", "handshake",

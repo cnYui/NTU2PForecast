@@ -22,6 +22,7 @@ from model.ntu2p_phase_gait import (
 from utils.fixseed import fixseed
 from utils.ntu2p_canonical import estimate_up
 from utils.ntu2p_kinematic_projection import foot_contact_mask, foot_horizontal_velocity, foot_skate_loss, observed_ground
+from utils.paths import CACHE_SUBJVAL, MANIFEST_SUBJVAL, resolve_legacy_args
 
 PARAM_KEYS = ("f", "a", "b", "psi")
 
@@ -226,8 +227,8 @@ def train_forecaster(head, cache, params, scales, opts, device, handle):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--save_dir", required=True)
-    parser.add_argument("--cache_dir", default="results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval")
-    parser.add_argument("--manifest_path", default="results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json")
+    parser.add_argument("--cache_dir", default=CACHE_SUBJVAL)
+    parser.add_argument("--manifest_path", default=MANIFEST_SUBJVAL)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--channels", type=int, default=4)
@@ -256,7 +257,7 @@ def main():
     parser.add_argument("--anchor_tau", type=float, default=0.0, help="v3：观测锚定衰减帧数，0 关闭")
     parser.add_argument("--vel_lowpass_order", type=int, default=0, help="v3：一半样本把速度输入截断到该 DCT 阶数并随机收缩，0 关闭")
     parser.add_argument("--leg_l2_weight", type=float, default=0.0, help="v4：相位预测器的未来腿关节 L2（经冻结解码器）")
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     if not opts.device.startswith("cuda") or not torch.cuda.is_available():
         raise RuntimeError("步态模块训练必须显式使用可用的 CUDA 设备")
     fixseed(opts.seed)

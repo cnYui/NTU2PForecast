@@ -22,6 +22,7 @@ from eval.eval_ntu2p_v2 import naturalness_block
 from model.ntu2p_stgcn import load_recognizer
 from train.train_ntu2p_fid_recognizer import ORIGINAL_CACHE, ORIGINAL_MANIFEST, classification_metrics, predict, sha256
 from utils.ntu_smplx_2p_xyz import compute_ntu_xyz_metrics
+from utils.paths import resolve_legacy, resolve_legacy_args
 
 LEG_JOINTS = (4, 5, 7, 8, 10, 11)  # 双膝、双踝、双脚，即 PGait 生成的 6 个关节
 PELVIS = 0
@@ -81,6 +82,7 @@ def load_entry(spec):
     """'名称@种子=路径#键'；本项目数组取 methods[键]（默认 model），ReGenNet 方法 1 数组取 键（默认 pred_xyz）。"""
     name, rest = spec.split("=", 1)
     path, _, key = rest.partition("#")
+    path = str(resolve_legacy(path))
     data = torch.load(path, map_location="cpu")
     future = data["methods"][key or "model"] if "methods" in data else data[key or "pred_xyz"]
     return OrderedDict([("name", name), ("path", path), ("key", key), ("obs_xyz", data["obs_xyz"].float()),
@@ -286,4 +288,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    main(build_arg_parser().parse_args())
+    main(resolve_legacy_args(build_arg_parser().parse_args()))

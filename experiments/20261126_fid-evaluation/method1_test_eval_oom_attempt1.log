@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/home/rpartx3080/.local/micromamba/envs/regennet/lib/python3.7/runpy.py", line 193, in _run_module_as_main
+    "__main__", mod_spec)
+  File "/home/rpartx3080/.local/micromamba/envs/regennet/lib/python3.7/runpy.py", line 85, in _run_code
+    exec(code, run_globals)
+  File "/home/rpartx3080/CodeSpace/ReGenNet/eval/eval_ntu_2p_forecasting_diffusion.py", line 692, in <module>
+    main()
+  File "/home/rpartx3080/CodeSpace/ReGenNet/eval/eval_ntu_2p_forecasting_diffusion.py", line 688, in main
+    evaluate_ntu2p_forecasting_diffusion(args)
+  File "/home/rpartx3080/CodeSpace/ReGenNet/eval/eval_ntu_2p_forecasting_diffusion.py", line 593, in evaluate_ntu2p_forecasting_diffusion
+    result = _evaluate_once(args, dataset, loader, device, seed)
+  File "/home/rpartx3080/CodeSpace/ReGenNet/eval/eval_ntu_2p_forecasting_diffusion.py", line 478, in _evaluate_once
+    obs_xyz = ntu_2p_rot6d_to_xyz(obs_rot6d, converter=converter)
+  File "/home/rpartx3080/CodeSpace/ReGenNet/utils/ntu_2p_rot6d.py", line 200, in ntu_2p_rot6d_to_xyz
+    num_person=NTU_2P_NUM_PERSONS,
+  File "/home/rpartx3080/CodeSpace/ReGenNet/model/rotation2xyz.py", line 233, in __call__
+    return_verts=True)
+  File "/home/rpartx3080/.local/micromamba/envs/regennet/lib/python3.7/site-packages/torch/nn/modules/module.py", line 727, in _call_impl
+    result = self.forward(*input, **kwargs)
+  File "/home/rpartx3080/CodeSpace/ReGenNet/model/smpl.py", line 112, in forward
+    smplx_output = super(SMPLX, self).forward(*args, **kwargs)
+  File "/home/rpartx3080/.local/micromamba/envs/regennet/lib/python3.7/site-packages/smplx/body_models.py", line 1436, in forward
+    pose2rot=False,
+  File "/home/rpartx3080/.local/micromamba/envs/regennet/lib/python3.7/site-packages/smplx/lbs.py", line 238, in lbs
+    T = torch.matmul(W, A.view(batch_size, num_joints, 16)) \
+RuntimeError: CUDA out of memory. Tried to allocate 104.00 MiB (GPU 0; 9.76 GiB total capacity; 578.44 MiB already allocated; 131.00 MiB free; 582.00 MiB reserved in total by PyTorch)

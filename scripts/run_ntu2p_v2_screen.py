@@ -24,10 +24,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import DEFAULT_CACHE_DIR
 from scripts.run_ntu2p_articulation_stage1 import BASELINE, MANIFEST, _log
+from utils.paths import RETRIEVAL_BANK_DIR, legacy_join, legacy_listdir, resolve_legacy, resolve_legacy_args
 
 SAVE_ROOT = "save/forecasting/ntu120_label"
 SUMMARY_DIR = "results/forecasting/ntu120_label/ntu2p_v2_screen"
-DEFAULT_RETRIEVAL_BANK = "results/forecasting/ntu120_label/ntu2p_retrieval_bank/train_retrieval_bank.pt"
+DEFAULT_RETRIEVAL_BANK = RETRIEVAL_BANK_DIR + "/train_retrieval_bank.pt"
 SEEDS = (0, 1, 2)
 SCREEN_STEPS = 5000
 FINAL_STEPS = 10000
@@ -195,7 +196,7 @@ _RUN_PREFIX = ["ntu2p_v2"]
 
 
 def run_dir(name, seed, steps, save_root=SAVE_ROOT):
-    return os.path.join(save_root, "{}_{}_s{}_{}".format(_RUN_PREFIX[0], name, seed, steps))
+    return str(resolve_legacy(os.path.join(save_root, "{}_{}_s{}_{}".format(_RUN_PREFIX[0], name, seed, steps))))
 
 
 def eval_json(checkpoint_dir, steps, split="val"):
@@ -672,13 +673,14 @@ def write_summary(results, steps, seeds, summary_dir, filename):
             "逐 seed 值见判断理由。只报告不判定：moving/starting 分组、gait_lead_foot_acc、local_mpjpe_legs、leg_swing_amp_ratio_to_gt、"
             "step_count、stance_fraction。".format(GH_OVER_GL_CORR_DELTA, GH_OVER_GL_MPJPE_PCT),
         ]
-    os.makedirs(summary_dir, exist_ok=True)
-    with open(os.path.join(summary_dir, filename + ".json"), "w") as handle:
+    json_path, md_path = legacy_join(summary_dir, filename + ".json"), legacy_join(summary_dir, filename + ".md")
+    os.makedirs(os.path.dirname(json_path), exist_ok=True)
+    with open(json_path, "w") as handle:
         json.dump(OrderedDict([("steps", steps), ("rows", rows), ("decisions", decisions)]), handle, indent=2, ensure_ascii=False)
         handle.write("\n")
-    with open(os.path.join(summary_dir, filename + ".md"), "w") as handle:
+    with open(md_path, "w") as handle:
         handle.write("\n".join(lines) + "\n")
-    _say("summary written: {}/{}.md".format(summary_dir, filename))
+    _say("summary written: {}".format(md_path))
     return decisions
 
 
@@ -688,7 +690,7 @@ def check_test_allowed(name, steps, opts):
         raise ValueError("--test_config 是最终方案，A0 已作为对照自动评估")
     if steps != FINAL_STEPS:
         raise ValueError("test 只在最终预算 {} step 的终点上评估，收到 --steps {}".format(FINAL_STEPS, steps))
-    summary_path = os.path.join(opts.summary_dir, "summary_{}.json".format(steps))
+    summary_path = legacy_join(opts.summary_dir, "summary_{}.json".format(steps))
     decision = _load(summary_path)["decisions"].get(name) if os.path.exists(summary_path) else None
     if not (decision and decision["candidate_adopt"]):
         detail = "；".join(decision["reasons"]) if decision else "无判断：先完成 Stage 3，叠加配置需同时训练上一级 {}".format(
@@ -730,10 +732,11 @@ def run_test(name, steps, opts):
             sum(bool(r["articulation_gate"]["passes_full_gate"]) for r in results), len(results),
             statistics.mean(n["skate_gt_contact_speed_walk"] for n in natural), statistics.mean(n["slide_frame_ratio"] for n in natural),
             statistics.mean(n["bone_rel_err_body"] for n in natural)))
-    os.makedirs(opts.summary_dir, exist_ok=True)
-    with open(os.path.join(opts.summary_dir, "test_{}_{}.md".format(name, steps)), "w") as handle:
+    table_path = legacy_join(opts.summary_dir, "test_{}_{}.md".format(name, steps))
+    os.makedirs(os.path.dirname(table_path), exist_ok=True)
+    with open(table_path, "w") as handle:
         handle.write("\n".join(lines) + "\n")
-    _say("test table written: {}/test_{}_{}.md".format(opts.summary_dir, name, steps))
+    _say("test table written: {}".format(table_path))
 
 
 def main():
@@ -761,10 +764,11 @@ def main():
     parser.add_argument("--dry_run", action="store_true")
     parser.add_argument("--allow_cpu_for_smoke_test", action="store_true", help="仅冒烟测试：透传给训练与评估入口")
     parser.add_argument("--extra_train_args", nargs=argparse.REMAINDER, default=[], help="仅冒烟测试：追加到训练命令末尾")
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     _RUN_PREFIX[0] = opts.run_prefix
     # 换划分时汇总必须与原协议分开，否则两个协议的 summary_10000 会互相覆盖。
     if opts.summary_dir is None:
+        # 保留旧写法，写入时逐个文件解析（旧汇总目录里的内容可能已分到多处）
         opts.summary_dir = SUMMARY_DIR if opts.run_prefix == "ntu2p_v2" else os.path.join(os.path.dirname(SUMMARY_DIR), opts.run_prefix + "_screen")
     opts.smoke_args = ["--allow_cpu_for_smoke_test"] if opts.allow_cpu_for_smoke_test else []
     # --test_config 不依赖 --stage：否则默认 Stage 1 会让唯一一次 test 落在 5000 step 的筛选 checkpoint 上。
@@ -794,10 +798,14 @@ def main():
     if not opts.dry_run:
         # 汇总覆盖同一 step 数下所有已完成的配置（Stage 1 与 Stage 2 同为 5000 step，合在一张表里）。
         prefix = _RUN_PREFIX[0] + "_"
-        known = sorted({entry[len(prefix):].rsplit("_s", 1)[0] for entry in os.listdir(opts.save_root)
-                        if entry.startswith(prefix) and entry.endswith("_{}".format(steps))})
-        ordered = list(OrderedDict.fromkeys([CONTROL] + configs + known))
+        known = {entry[len(prefix):].rsplit("_s", 1)[0] for entry in legacy_listdir(opts.save_root)
+                 if entry.startswith(prefix) and entry.endswith("_{}".format(steps))}
         filename = "summary" if steps == SCREEN_STEPS else "summary_{}".format(steps)
+        # 迁移后新训的 run 落在 runs/ 下、按旧名列不出来：由上次汇总表补上它们的配置（免训练参考行不是配置）
+        previous = legacy_join(opts.summary_dir, filename + ".json")
+        if os.path.exists(previous):
+            known.update(row["config"] for row in _load(previous)["rows"] if row["config"] != POSTHOC_LABEL)
+        ordered = list(OrderedDict.fromkeys([CONTROL] + configs + sorted(known)))
         write_summary(collect(ordered, opts.seeds, steps, opts.save_root), steps, opts.seeds, opts.summary_dir, filename)
     if failures:
         _say("{} 个 run 失败：{}".format(len(failures), failures))

@@ -19,9 +19,10 @@ from scripts.run_ntu2p_gait_joint import COLUMNS, EXTRA_GAIT, SUB, evaluate, pga
 from scripts.run_ntu2p_jitflow import FD2_ADDONS, PROTOCOLS, PYTHON, S2_5_RECIPE, SAVE, common_args, run, say
 from scripts.run_ntu2p_label_clean import CASES, row
 from scripts.run_ntu2p_turn_start import fmt, mean_rows
+from utils.paths import CACHE_INTERHUMAN, resolve_legacy_args
 
 PROTOCOL = PROTOCOLS["subjval"]
-PRE_CACHE = "results/forecasting/ntu120_label/ntu2p_interhuman_xyz_cache"
+PRE_CACHE = CACHE_INTERHUMAN
 STEPS, PRE_STEPS, PRE_BATCH = 10000, 20000, 16
 SIZES = OrderedDict([("base", {"local_k": 11}), ("large", {"local_k": 11, "stg_width": 384, "stg_heads": 8, "stg_blocks": 8})])
 ARMS = OrderedDict([("P", ("base", True)), ("L", ("large", False)), ("PL", ("large", True))])
@@ -164,7 +165,7 @@ def render(seed):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     OUT.mkdir(parents=True, exist_ok=True)
     schedule(opts.seeds)
 

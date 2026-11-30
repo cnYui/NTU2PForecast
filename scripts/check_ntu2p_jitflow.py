@@ -19,6 +19,7 @@ from data_loaders.forecasting.ntu2p_xyz_seq_cache import NTU2PXYZSeqCache, eval_
 from model.forecasting_ntu2p_jitflow import NTU2PJiTFlow, load_ntu2p_jitflow_checkpoint
 from utils.ntu2p_kinematic_projection import bone_lengths
 from utils.ntu_smplx_2p_xyz import copy_last_xyz, dct_matrix
+from utils.paths import CACHE_SUBJVAL, MANIFEST_SUBJVAL, resolve_legacy_args
 
 
 CONFIGS = OrderedDict(
@@ -189,8 +190,8 @@ def main(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--manifest_path", default="results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json")
-    parser.add_argument("--cache_dir", default="results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval")
+    parser.add_argument("--manifest_path", default=MANIFEST_SUBJVAL)
+    parser.add_argument("--cache_dir", default=CACHE_SUBJVAL)
     parser.add_argument("--num", type=int, default=32)
     parser.add_argument("--output", default=None)
-    sys.exit(main(parser.parse_args()))
+    sys.exit(main(resolve_legacy_args(parser.parse_args())))

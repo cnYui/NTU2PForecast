@@ -22,6 +22,7 @@ import torch
 
 from eval.analyze_ntu2p_naturalness import NTU2P_ACTION_NAMES
 from utils.ntu2p_canonical import canonical_frame, to_canonical
+from utils.paths import resolve_legacy_args
 
 BODY_JOINTS = 22
 ANKLES = (7, 8)
@@ -110,7 +111,7 @@ def main():
     parser.add_argument("--labels", default="FD2 (DCT regression),BR:ode0 (diffusion)")
     parser.add_argument("--fps", type=int, default=10, help="播放帧率；数据为 20 fps，10 即半速")
     parser.add_argument("--dpi", type=int, default=80)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     arrays = torch.load(opts.arrays)
     methods = opts.methods.split(",")
     out = Path(opts.output_dir)

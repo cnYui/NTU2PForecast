@@ -13,6 +13,7 @@ from scripts.run_ntu2p_bandflow import CANDIDATES, FLOW_BASE, eval_readout, trai
 from scripts.run_ntu2p_jitflow import BASE, PROTOCOLS, say, score_row
 from scripts.run_ntu2p_jointgraph import PLANNER
 from scripts.run_ntu2p_legx import decide, full_row
+from utils.paths import resolve_legacy_args
 
 RECIPE = ["--flow_recipe_weight", "1.0", "--flow_recipe_t_min", "0.5"]
 CANDIDATES["F13"] = FLOW_BASE + ["--flow_kwargs", json.dumps({"local_k": 11, "part_scheme": "fine"})] + RECIPE
@@ -36,7 +37,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--steps", type=int, default=10000)
     parser.add_argument("--names", nargs="+", default=list(NAMES), choices=NAMES)
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     opts.protocol = "subjval"
     sub = BASE / "ntu2p_jitflow" / "subjval"
     out = sub / "partgraph_s{}".format(opts.seed)

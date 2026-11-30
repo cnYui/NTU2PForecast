@@ -30,6 +30,7 @@ from scripts.run_ntu2p_jitflow import (
     say,
     score_row,
 )
+from utils.paths import LegacyPath, resolve_legacy_args
 
 
 FLOW_BASE = ["--denoiser", "stg", "--self_cond", "--t_uniform_mix", "0.5"]
@@ -56,7 +57,8 @@ SCORE_READOUTS = OrderedDict(
 )
 ELIGIBLE = ("ode0", "median16", "median16t05")
 # ReGenNet 上一轮已评价、且在本项目复核逐位一致的 J3 / FD2 结果：直接复用，不重复计算。
-REGENNET_JITFLOW = Path("/home/rpartx3080/CodeSpace/ReGenNet/results/forecasting/ntu120_label/ntu2p_jitflow")
+# ReGenNet 已整理目录：旧路径按其映射表解析（参照评价已复制到本项目，通常不会再读取）。
+REGENNET_JITFLOW = LegacyPath("/home/rpartx3080/CodeSpace/ReGenNet/results/forecasting/ntu120_label/ntu2p_jitflow")
 REUSE = {"FD2ref_endpoint.json": "FD2ref_endpoint.json", "J3_endpoint.json": "J3_endpoint.json",
          "J3_median.json": "J3_median16.json", "J3_samples.json": "J3_samples.json"}
 
@@ -200,7 +202,7 @@ def main():
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--final_test", action="store_true", help="原协议复训 BR 并在 test 上只评一次 ode0（--seeds）")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     if opts.final_test:
         if opts.protocol != "original":
             raise ValueError("--final_test 只用于 --protocol original（受试者留出 val 协议不评 test）")

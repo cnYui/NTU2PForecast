@@ -13,11 +13,13 @@ import subprocess
 import sys
 from collections import OrderedDict
 from datetime import datetime
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
+from utils.paths import MANIFEST_ORIGINAL, resolve_legacy, resolve_legacy_args
 
-MANIFEST = "results/forecasting/ntu120_label/ntu2p_diffusion_o10_p50_phase0_gates/manifest_seed0.json"
-BASELINE = "save/forecasting/ntu120_label/ntu2p_independent_single_person_o10_p50_cuda_retrain_s0_5000/model000005000.pt"
+MANIFEST = MANIFEST_ORIGINAL
+BASELINE = str(resolve_legacy("save/forecasting/ntu120_label/ntu2p_independent_single_person_o10_p50_cuda_retrain_s0_5000/model000005000.pt"))
 SAVE_ROOT = "save/forecasting/ntu120_label"
-SUMMARY_DIR = "results/forecasting/ntu120_label/ntu2p_articulation_stage1"
+SUMMARY_DIR = str(resolve_legacy("results/forecasting/ntu120_label/ntu2p_articulation_stage1"))
 
 # 与 ntu2p_residual_refiner_xyz_inter001_s0_5000/args.json 一致的公共条件；被测因子之外全部不变。
 COMMON_TRAIN_ARGS = [
@@ -44,7 +46,7 @@ RUNS = OrderedDict(
 
 CONTROL = {
     "run": "control_inter001",
-    "save_dir": os.path.join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_inter001_s0_5000"),
+    "save_dir": str(resolve_legacy(os.path.join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_inter001_s0_5000"))),
 }
 
 
@@ -64,7 +66,7 @@ def _run(command):
 
 
 def _save_dir(name, steps):
-    return os.path.join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_{}_s0_{}".format(name, steps))
+    return str(resolve_legacy(os.path.join(SAVE_ROOT, "ntu2p_residual_refiner_xyz_artic_{}_s0_{}".format(name, steps))))
 
 
 def _checkpoints(save_dir):
@@ -129,8 +131,15 @@ def _row(run, step, result):
 
 
 def _write_summary(rows, summary_dir=SUMMARY_DIR):
+    path = os.path.join(summary_dir, "summary.json")
+    # 汇总逐 run 增量写，重跑时部分 checkpoint 可能已评不出来：与已有汇总按 (run, step) 合并，新结果替换同键旧行，其余保留
+    if os.path.exists(path):
+        with open(path) as handle:
+            previous = json.load(handle)
+        fresh = {(row["run"], row["step"]) for row in rows}
+        rows = [row for row in previous if (row["run"], row["step"]) not in fresh] + list(rows)
     os.makedirs(summary_dir, exist_ok=True)
-    with open(os.path.join(summary_dir, "summary.json"), "w") as handle:
+    with open(path, "w") as handle:
         json.dump(rows, handle, indent=2, ensure_ascii=False)
         handle.write("\n")
     header = list(rows[0].keys()) if rows else []
@@ -150,7 +159,7 @@ def main():
     parser.add_argument("--only", nargs="*", default=None, help="只执行指定 run 名称")
     parser.add_argument("--dry_run", action="store_true")
     parser.add_argument("--skip_control", action="store_true")
-    args = parser.parse_args()
+    args = resolve_legacy_args(parser.parse_args())
 
     rows = []
     if not args.skip_control:

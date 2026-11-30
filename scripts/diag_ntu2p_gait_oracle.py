@@ -15,6 +15,7 @@ import torch
 from data_loaders.forecasting.ntu2p_xyz_seq_cache import NTU2PXYZSeqCache, eval_windows
 from model.forecasting_ntu2p_jitflow import NTU2PJiTFlow
 from utils.ntu2p_naturalness import aggregate_stats, compute_naturalness_stats
+from utils.paths import CACHE_SUBJVAL, MANIFEST_SUBJVAL, resolve_legacy_args
 
 KEYS = ("mpjpe", "step_count", "slide_frame_ratio", "stance_fraction", "ankle_peak_to_root_speed", "foot_rel_motion_ratio",
         "lr_forward_vel_corr", "skate_gt_contact_speed_walk", "skate_self_ratio_walk", "leg_swing_amp", "gait_sep_corr_f01_10")
@@ -40,12 +41,12 @@ def codec_roundtrip(obs, target, action, root_k, local_k, device):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--manifest_path", default="results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json")
-    parser.add_argument("--cache_dir", default="results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval")
+    parser.add_argument("--manifest_path", default=MANIFEST_SUBJVAL)
+    parser.add_argument("--cache_dir", default=CACHE_SUBJVAL)
     parser.add_argument("--arrays", default="results/forecasting/ntu120_label/ntu2p_bandflow/review_s0/arrays.pt")
     parser.add_argument("--output", default="results/forecasting/ntu120_label/ntu2p_gait/oracle_val.json")
     parser.add_argument("--device", default="cuda:0")
-    opts = parser.parse_args()
+    opts = resolve_legacy_args(parser.parse_args())
     device = torch.device(opts.device)
     windows = eval_windows(NTU2PXYZSeqCache.load(opts.cache_dir, "val", manifest_path=opts.manifest_path))
     obs, target, action = windows["obs_xyz"].double(), windows["target_xyz"].double(), windows["action"]
