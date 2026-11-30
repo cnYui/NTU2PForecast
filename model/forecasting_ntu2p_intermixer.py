@@ -40,6 +40,7 @@ from utils.ntu2p_canonical import (
 )
 from utils.ntu2p_gait_losses import LEG_JOINTS
 from utils.ntu2p_naturalness import NTU2P_FPS
+from utils.paths import resolve_legacy
 from utils.ntu_smplx_2p_xyz import (
     NTU_LEFT_WRIST,
     NTU_RIGHT_WRIST,
@@ -485,6 +486,7 @@ def create_ntu2p_intermixer_from_config(config):
 
 def load_ntu2p_intermixer_checkpoint(path, device):
     """读取 {model_state_dict, model_type, model_config} 格式的 checkpoint（与旧 refiner 同构）。"""
+    path = str(resolve_legacy(path))
     state = torch.load(path, map_location=device)
     if state.get("model_type") != MODEL_TYPE:
         raise ValueError("checkpoint model_type 必须是 {}，当前为 {}".format(MODEL_TYPE, state.get("model_type")))

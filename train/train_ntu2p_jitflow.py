@@ -48,6 +48,7 @@ from utils.ntu2p_contact_graph import contact_distance_loss
 from utils.ntu2p_label_artifacts import MODES as LABEL_ARTIFACT_MODES, clean_windows
 from utils.ntu2p_turn_start import turn_start_windows
 from utils.ntu_smplx_2p_xyz import XYZ_COORD_DIM, copy_last_xyz, root_positions
+from utils.paths import refuse_existing_run, resolve_legacy_args
 
 BODY_JOINTS = 22
 
@@ -389,6 +390,7 @@ def run(args):
     args.device = str(device)
     args.pipeline = PIPELINE
     args.arch = ARCH
+    refuse_existing_run(args.save_dir, args, build_arg_parser())
     os.makedirs(args.save_dir, exist_ok=True)
     cache = NTU2PXYZSeqCache.load(args.cache_dir, "train", manifest_path=args.manifest_path, device=device)
     focus = allowed = None
@@ -589,4 +591,4 @@ def build_arg_parser():
 
 
 if __name__ == "__main__":
-    run(build_arg_parser().parse_args())
+    run(resolve_legacy_args(build_arg_parser().parse_args()))

@@ -23,7 +23,7 @@
   - 日期是训练开始日期。`实验-配置` 由小写实验族加配置代号组成，内部只用 `-`，不用 `_`，例：`bandflow-BR`、`phase-gait-v4b`、`fid-recognizer-stgcn`。
   - 划分：`original`（原协议）或 `subjval`（受试者留出 H-val）；其它数据用数据集名，如 `interhuman`。种子写 `s0`、`s1`……
   - 步数和超参数不进名字，记在 `train/args.json`。同一配置、划分、种子要再训不同版本时，配置名加区分后缀（如 `bandflow-BR-20k`），不得覆盖已有 run。
-  - 用 `utils.paths.run_dir(配置, 划分, 种子)` 建目录，训练脚本的 `--save_dir` 指向 `runs/<run>/train`。
+  - 用 `utils.paths.run_dir(配置, 划分, 种子)` 建目录，训练脚本的 `--save_dir` 指向 `runs/<run>/train`。同名 run 已存在时它返回该 run（同一 run 的训练、续训、评价可反复调用）；训练新版本须在配置后加区分后缀。写 `args.json` 的训练入口开训前用 `refuse_existing_run` 核对已有记录：命令行配置不同即拒绝，相同则视为重跑同一 run（如中断后重训）。
 - **run 文件夹里只放这次训练的东西**：
   - `README.md`（必须）：目的一句、完整训练命令、依赖的 run（如主体 checkpoint、步态模块）、预登记与结果文档路径、结论一句。训练开始时写，有结果后补结论。
   - `train/`：训练脚本 `--save_dir` 的原样内容（`args.json`、训练日志、`model*.pt`、`opt*.pt`、`ema/`），不改内部布局。
@@ -33,7 +33,7 @@
 - **跨 run 的内容**放 `experiments/<YYYYMMDD>_<实验族>/`：多种子汇总、方法对比、诊断、说明页、驱动总日志。它的 `README.md` 列出用到的 run 和对应文档。
 - **数据**在 `data/`（`data/manifests/`、`data/caches/`），只读。新缓存放 `data/caches/<名称>/`，并在 `utils/paths.py` 里加常量，代码里不写散落的路径。
 - **索引**：新增 run 或实验后，在 `runs/INDEX.md` 或 `experiments/INDEX.md` 追加一行（名称、实验-配置、划分、种子、有无权重、评价/说明）。
-- **不再写 `save/`、`results/`**：新代码不得出现这两个前缀（`utils/paths.py` 负责解析旧路径，除外）。旧驱动和历史文档里的旧路径（`save/forecasting/ntu120_label/...`、`results/forecasting/ntu120_label/...`，以及 ReGenNet 的旧绝对路径）由 `utils/paths.py` 的 `resolve_legacy` 解析：入口脚本自动解析命令行参数，旧驱动的 `BASE`/`SAVE` 也会自动解析。不要恢复旧目录。逐文件对照表：`docs/ai/context/20261130-094625-workspace-reorganization-mapping-ntu2pforecast.csv`。
+- **不再写 `save/`、`results/`**：新代码不得出现这两个前缀（`utils/paths.py` 负责解析旧路径，除外）。旧驱动和历史文档里的旧路径（`save/forecasting/ntu120_label/...`、`results/forecasting/ntu120_label/...`，以及 ReGenNet 的旧绝对路径）由 `utils/paths.py` 的 `resolve_legacy` 解析：先查逐文件对照表 `docs/ai/context/20261130-094625-workspace-reorganization-mapping-ntu2pforecast.csv`（代码依赖，须长期保留），表外的新路径再按迁移规则落位。入口脚本自动解析命令行参数（含绝对旧路径；内容分散的旧目录得到 `LegacyStr`：取值为新位置，并保留旧写法供逐文件解析），checkpoint、manifest、缓存与检索库的加载函数也会解析其中记录的旧路径；比较新旧两种写法的路径用 `same_path`。内容迁到多个新位置的旧目录（两个旧根、多个 run 共用的评价目录）不能整体解析：命令行参数里的两个旧根保持旧写法，其它分散目录得到 `LegacyStr`（见上）；在其下拼子路径要先拼出完整旧路径再解析（`legacy_join`、`LegacyPath(目录) / 名称`、`legacy_glob`），`LegacyStr` 经 `os.path.join` 会丢失旧写法，需先 `legacy_text()`。不要恢复旧目录。
 - **冒烟测试和调试输出**不建 run，放会话临时目录；只有正式训练进 `runs/`。
 - **入库**：`runs/*/train/`、`data/caches/`、`*.pt`、`*.png`、`*.mp4`、`*.jpg` 不入库；README、索引、`eval/` 下的小 json/md 入库。
 - **删除、移动或改名 `runs/`、`experiments/` 下已有内容，须先得到用户确认。** 整理工具 `scripts/reorganize_workspace.py`；设计与结果见 `docs/ai/context/20261130-094625-workspace-reorganization-design-and-plan.md`、`docs/ai/context/20261130-102909-workspace-reorganization-result.md`。

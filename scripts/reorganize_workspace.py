@@ -182,7 +182,9 @@ def write_readmes(rows, legacy_runs):
         name = os.path.basename(new)
         config, split, seed, _ = parse_legacy_run(old)
         train = os.path.join(new, "train")
-        weights = sorted(os.path.relpath(os.path.join(r, f), train) for r, _, fs in os.walk(train) for f in fs if f.endswith(".pt"))
+        # opt*.pt 是优化器状态，不是可加载的权重
+        weights = sorted(os.path.relpath(os.path.join(r, f), train) for r, _, fs in os.walk(train) for f in fs
+                         if f.endswith(".pt") and not f.startswith("opt"))
         groups = sorted({r["new"].split("/")[3] for r in by_run.get(name, []) if r["kind"] == "eval"})
         has_logs = any(r["new"].split("/")[2] == "logs" for r in by_run.get(name, []) if r["kind"] == "eval")
         related = _doc_hits([old, re.sub(r"_s\d(_\d+)?$", "_s", old)], docs)

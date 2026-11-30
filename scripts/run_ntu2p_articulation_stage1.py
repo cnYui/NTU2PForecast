@@ -13,6 +13,7 @@ import subprocess
 import sys
 from collections import OrderedDict
 from datetime import datetime
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 直接按文件运行（不设 PYTHONPATH）时也能导入 utils.paths
 from utils.paths import MANIFEST_ORIGINAL, resolve_legacy, resolve_legacy_args
 
 MANIFEST = MANIFEST_ORIGINAL
@@ -130,8 +131,15 @@ def _row(run, step, result):
 
 
 def _write_summary(rows, summary_dir=SUMMARY_DIR):
+    path = os.path.join(summary_dir, "summary.json")
+    # 汇总逐 run 增量写，重跑时部分 checkpoint 可能已评不出来：与已有汇总按 (run, step) 合并，新结果替换同键旧行，其余保留
+    if os.path.exists(path):
+        with open(path) as handle:
+            previous = json.load(handle)
+        fresh = {(row["run"], row["step"]) for row in rows}
+        rows = [row for row in previous if (row["run"], row["step"]) not in fresh] + list(rows)
     os.makedirs(summary_dir, exist_ok=True)
-    with open(os.path.join(summary_dir, "summary.json"), "w") as handle:
+    with open(path, "w") as handle:
         json.dump(rows, handle, indent=2, ensure_ascii=False)
         handle.write("\n")
     header = list(rows[0].keys()) if rows else []
