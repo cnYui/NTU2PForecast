@@ -1,0 +1,38 @@
+[
+  {
+    "index": 0,
+    "group": "miss",
+    "sample_id": "S001C001P004R001A001",
+    "action": "punching/slapping",
+    "mpjpe": {
+      "C": 0.16197628110425683,
+      "PL": 0.21612646469748523
+    },
+    "video": "case_000_S001C001P004R001A001.mp4",
+    "poster": "case_000_S001C001P004R001A001.jpg"
+  },
+  {
+    "index": 58,
+    "group": "miss",
+    "sample_id": "S008C001P031R002A001",
+    "action": "punching/slapping",
+    "mpjpe": {
+      "C": 0.1867758644341018,
+      "PL": 0.17625154399469461
+    },
+    "video": "case_058_S008C001P031R002A001.mp4",
+    "poster": "case_058_S008C001P031R002A001.jpg"
+  },
+  {
+    "index": 150,
+    "group": "miss",
+    "sample_id": "S019C001P049R001A025",
+    "action": "support with hand",
+    "mpjpe": {
+      "C": 0.18357226681152589,
+      "PL": 0.22296993984066607
+    },
+    "video": "case_150_S019C001P049R001A025.mp4",
+    "poster": "case_150_S019C001P049R001A025.jpg"
+  }
+]

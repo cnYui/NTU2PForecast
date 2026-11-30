@@ -1,0 +1,50 @@
+[
+  {
+    "index": 10,
+    "group": "走开",
+    "sample_id": "S001C001P004R001A011",
+    "action": "walking apart",
+    "mpjpe": {
+      "C": 0.18561933839900382,
+      "T": 0.14908849966284635
+    },
+    "video": "case_010_S001C001P004R001A011.mp4",
+    "poster": "case_010_S001C001P004R001A011.jpg"
+  },
+  {
+    "index": 216,
+    "group": "一起搬东西",
+    "sample_id": "S029C001P049R002A020",
+    "action": "carry together",
+    "mpjpe": {
+      "C": 0.17844304371260197,
+      "T": 0.1625195394106136
+    },
+    "video": "case_216_S029C001P049R002A020.mp4",
+    "poster": "case_216_S029C001P049R002A020.jpg"
+  },
+  {
+    "index": 194,
+    "group": "跟随",
+    "sample_id": "S026C001P074R001A022",
+    "action": "follow",
+    "mpjpe": {
+      "C": 0.3897351610819225,
+      "T": 0.3569994654186964
+    },
+    "video": "case_194_S026C001P074R001A022.mp4",
+    "poster": "case_194_S026C001P074R001A022.jpg"
+  },
+  {
+    "index": 28,
+    "group": "推人",
+    "sample_id": "S005C001P004R002A003",
+    "action": "pushing",
+    "mpjpe": {
+      "C": 0.1880565497700799,
+      "T": 0.17301129774474716
+    },
+    "video": "case_028_S005C001P004R002A003.mp4",
+    "poster": "case_028_S005C001P004R002A003.jpg"
+  }
+]

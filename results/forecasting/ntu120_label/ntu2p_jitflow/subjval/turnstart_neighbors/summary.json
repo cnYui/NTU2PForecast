@@ -1,0 +1,912 @@
+{
+  "stuck": [
+    {
+      "window": 190,
+      "person": "B",
+      "action": "carry together",
+      "sample_id": "S026C001P049R001A020",
+      "truth": -19.813010111021157,
+      "model_mean": 61.73145016441815,
+      "model_resultant_length": 0.9890937630651243,
+      "own_facing": 77.68979044951298,
+      "partner_facing": -61.58687423965265,
+      "distance": 0.9121008422866,
+      "model_runs": [
+        63.7,
+        45.8,
+        60.8,
+        72.1,
+        69.1,
+        58.8
+      ],
+      "original_runs": [
+        61.1,
+        49.3,
+        52.3
+      ],
+      "stats": {
+        "几何近邻": {
+          "sequences": 11,
+          "movers": 1,
+          "move_share": 0.09090909090909091,
+          "share_truth": 0.0,
+          "share_model": 0.0,
+          "share_own_facing": 0.0,
+          "mean_direction": -172.94989544486234,
+          "resultant_length": 1.0,
+          "directions": [
+            -172.9
+          ],
+          "verdict": "样本不足",
+          "train_windows": [
+            [
+              "S030C001P085R001A020",
+              2
+            ],
+            [
+              "S027C001P085R001A020",
+              0
+            ],
+            [
+              "S020C001P053R001A020",
+              0
+            ],
+            [
+              "S030C001P092R001A020",
+              4
+            ],
+            [
+              "S018C001P008R002A020",
+              5
+            ],
+            [
+              "S019C001P047R001A020",
+              32
+            ],
+            [
+              "S031C001P100R001A020",
+              26
+            ],
+            [
+              "S019C001P050R001A020",
+              11
+            ],
+            [
+              "S030C001P008R001A020",
+              8
+            ],
+            [
+              "S031C001P008R001A020",
+              2
+            ],
+            [
+              "S031C001P085R001A020",
+              6
+            ]
+          ]
+        },
+        "姿态近邻": {
+          "sequences": 15,
+          "movers": 1,
+          "move_share": 0.06666666666666667,
+          "share_truth": 0.0,
+          "share_model": 0.0,
+          "share_own_facing": 0.0,
+          "mean_direction": -171.9605961642584,
+          "resultant_length": 1.0,
+          "directions": [
+            -172.0
+          ],
+          "verdict": "样本不足",
+          "train_windows": [
+            [
+              "S020C001P053R001A020",
+              5
+            ],
+            [
+              "S027C001P085R001A020",
+              3
+            ],
+            [
+              "S030C001P092R001A020",
+              0
+            ],
+            [
+              "S023C001P059R001A020",
+              0
+            ],
+            [
+              "S030C001P085R001A020",
+              0
+            ],
+            [
+              "S021C001P057R001A020",
+              1
+            ],
+            [
+              "S028C001P070R001A020",
+              0
+            ],
+            [
+              "S021C001P058R001A020",
+              0
+            ],
+            [
+              "S019C001P047R001A020",
+              0
+            ],
+            [
+              "S021C001P059R002A020",
+              0
+            ],
+            [
+              "S030C001P008R001A020",
+              6
+            ],
+            [
+              "S028C001P008R001A020",
+              2
+            ],
+            [
+              "S018C001P008R002A020",
+              0
+            ],
+            [
+              "S025C001P059R002A020",
+              1
+            ],
+            [
+              "S025C001P059R001A020",
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "window": 194,
+      "person": "B",
+      "action": "follow",
+      "sample_id": "S026C001P074R001A022",
+      "truth": 174.6317629539941,
+      "model_mean": 68.99169701003723,
+      "model_resultant_length": 0.982415815881102,
+      "own_facing": 86.77286106357985,
+      "partner_facing": -69.83677881755827,
+      "distance": 0.6595141232397046,
+      "model_runs": [
+        60.8,
+        77.1,
+        85.1,
+        59.3,
+        75.7,
+        56.2
+      ],
+      "original_runs": [
+        79.7,
+        59.9,
+        69.2
+      ],
+      "stats": {
+        "几何近邻": {
+          "sequences": 3,
+          "movers": 2,
+          "move_share": 0.6666666666666666,
+          "share_truth": 0.5,
+          "share_model": 0.5,
+          "share_own_facing": 0.0,
+          "mean_direction": 103.8037793045499,
+          "resultant_length": 0.4288537877950181,
+          "directions": [
+            168.4,
+            39.2
+          ],
+          "verdict": "样本不足",
+          "train_windows": [
+            [
+              "S019C001P047R001A022",
+              11
+            ],
+            [
+              "S020C001P008R001A022",
+              1
+            ],
+            [
+              "S027C001P008R001A022",
+              1
+            ]
+          ]
+        },
+        "姿态近邻": {
+          "sequences": 15,
+          "movers": 10,
+          "move_share": 0.6666666666666666,
+          "share_truth": 0.9,
+          "share_model": 0.1,
+          "share_own_facing": 0.0,
+          "mean_direction": 162.8667948066354,
+          "resultant_length": 0.8187963927727953,
+          "directions": [
+            172.3,
+            143.6,
+            168.8,
+            38.7,
+            167.5,
+            150.6,
+            -174.4,
+            176.7,
+            177.6,
+            171.1
+          ],
+          "verdict": "线索指向真实走向，模型没用上",
+          "train_windows": [
+            [
+              "S019C001P047R001A022",
+              0
+            ],
+            [
+              "S027C001P086R001A022",
+              11
+            ],
+            [
+              "S031C001P098R001A022",
+              3
+            ],
+            [
+              "S020C001P053R001A022",
+              0
+            ],
+            [
+              "S018C001P008R002A022",
+              2
+            ],
+            [
+              "S018C001P045R001A022",
+              4
+            ],
+            [
+              "S027C001P008R001A022",
+              0
+            ],
+            [
+              "S020C001P008R001A022",
+              2
+            ],
+            [
+              "S027C001P084R001A022",
+              13
+            ],
+            [
+              "S031C001P008R001A022",
+              0
+            ],
+            [
+              "S021C001P059R002A022",
+              0
+            ],
+            [
+              "S021C001P059R001A022",
+              13
+            ],
+            [
+              "S030C001P085R001A022",
+              0
+            ],
+            [
+              "S021C001P058R001A022",
+              3
+            ],
+            [
+              "S025C001P058R002A022",
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "window": 232,
+      "person": "B",
+      "action": "support",
+      "sample_id": "S030C001P081R001A025",
+      "truth": 151.58652959591294,
+      "model_mean": 87.67887742462301,
+      "model_resultant_length": 0.9925219384532566,
+      "own_facing": 86.66882275543888,
+      "partner_facing": -21.930162284908892,
+      "distance": 0.8627792354619923,
+      "model_runs": [
+        79.6,
+        93.5,
+        79.6,
+        91.7,
+        97.7,
+        84.0
+      ],
+      "original_runs": [
+        85.4,
+        85.5,
+        99.9
+      ],
+      "stats": {
+        "几何近邻": {
+          "sequences": 10,
+          "movers": 0,
+          "move_share": 0.0,
+          "share_truth": 0.0,
+          "share_model": 0.0,
+          "share_own_facing": 0.0,
+          "mean_direction": NaN,
+          "resultant_length": NaN,
+          "directions": [],
+          "verdict": "样本不足",
+          "train_windows": [
+            [
+              "S031C001P098R001A025",
+              11
+            ],
+            [
+              "S019C001P050R001A025",
+              8
+            ],
+            [
+              "S028C001P070R001A025",
+              0
+            ],
+            [
+              "S026C001P070R001A025",
+              0
+            ],
+            [
+              "S020C001P053R001A025",
+              0
+            ],
+            [
+              "S032C001P103R001A025",
+              16
+            ],
+            [
+              "S021C001P058R001A025",
+              3
+            ],
+            [
+              "S027C001P080R001A025",
+              7
+            ],
+            [
+              "S018C001P045R001A025",
+              2
+            ],
+            [
+              "S027C001P084R001A025",
+              11
+            ]
+          ]
+        },
+        "姿态近邻": {
+          "sequences": 15,
+          "movers": 3,
+          "move_share": 0.2,
+          "share_truth": 0.6666666666666666,
+          "share_model": 0.6666666666666666,
+          "share_own_facing": 0.6666666666666666,
+          "mean_direction": 111.66551113167284,
+          "resultant_length": 0.710309556053232,
+          "directions": [
+            119.0,
+            160.3,
+            50.3
+          ],
+          "verdict": "样本不足",
+          "train_windows": [
+            [
+              "S031C001P098R001A025",
+              11
+            ],
+            [
+              "S032C001P103R001A025",
+              10
+            ],
+            [
+              "S019C001P050R001A025",
+              11
+            ],
+            [
+              "S027C001P080R001A025",
+              9
+            ],
+            [
+              "S018C001P045R001A025",
+              3
+            ],
+            [
+              "S030C001P008R001A025",
+              0
+            ],
+            [
+              "S018C001P008R002A025",
+              0
+            ],
+            [
+              "S027C001P086R001A025",
+              2
+            ],
+            [
+              "S028C001P070R001A025",
+              0
+            ],
+            [
+              "S031C001P008R001A025",
+              2
+            ],
+            [
+              "S027C001P084R001A025",
+              0
+            ],
+            [
+              "S026C001P070R001A025",
+              0
+            ],
+            [
+              "S025C001P059R001A025",
+              8
+            ],
+            [
+              "S026C001P008R001A025",
+              10
+            ],
+            [
+              "S030C001P093R001A025",
+              0
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "window": 237,
+      "person": "A",
+      "action": "support",
+      "sample_id": "S030C001P091R001A025",
+      "truth": 92.39676720818065,
+      "model_mean": -31.919045924564653,
+      "model_resultant_length": 0.996796816887701,
+      "own_facing": -66.68347751253721,
+      "partner_facing": 77.17256700880337,
+      "distance": 0.4767315166360804,
+      "model_runs": [
+        -23.4,
+        -33.9,
+        -38.9,
+        -31.3,
+        -32.0,
+        -32.0
+      ],
+      "original_runs": [
+        -28.1,
+        -43.3,
+        -34.4
+      ],
+      "stats": {
+        "几何近邻": {
+          "sequences": 18,
+          "movers": 9,
+          "move_share": 0.5,
+          "share_truth": 0.0,
+          "share_model": 0.8888888888888888,
+          "share_own_facing": 0.4444444444444444,
+          "mean_direction": -34.21394220735321,
+          "resultant_length": 0.8780752699167014,
+          "directions": [
+            -19.2,
+            -38.7,
+            -119.7,
+            -16.9,
+            -19.3,
+            -20.6,
+            -21.7,
+            -39.5,
+            -39.7
+          ],
+          "verdict": "线索指向模型走向，该例偏离常见情况",
+          "train_windows": [
+            [
+              "S027C001P085R001A025",
+              10
+            ],
+            [
+              "S020C001P054R001A025",
+              7
+            ],
+            [
+              "S019C001P047R001A025",
+              12
+            ],
+            [
+              "S027C001P083R001A025",
+              9
+            ],
+            [
+              "S030C001P085R001A025",
+              18
+            ],
+            [
+              "S020C001P008R001A025",
+              10
+            ],
+            [
+              "S027C001P086R001A025",
+              6
+            ],
+            [
+              "S029C001P080R001A025",
+              1
+            ],
+            [
+              "S020C001P052R001A025",
+              15
+            ],
+            [
+              "S018C001P008R002A025",
+              25
+            ],
+            [
+              "S025C001P059R001A025",
+              7
+            ],
+            [
+              "S031C001P100R001A025",
+              10
+            ],
+            [
+              "S021C001P057R001A025",
+              0
+            ],
+            [
+              "S018C001P045R001A025",
+              10
+            ],
+            [
+              "S020C001P053R001A025",
+              9
+            ],
+            [
+              "S027C001P084R001A025",
+              0
+            ],
+            [
+              "S026C001P050R001A025",
+              16
+            ],
+            [
+              "S027C001P008R001A025",
+              3
+            ]
+          ]
+        },
+        "姿态近邻": {
+          "sequences": 15,
+          "movers": 5,
+          "move_share": 0.3333333333333333,
+          "share_truth": 0.0,
+          "share_model": 0.8,
+          "share_own_facing": 0.2,
+          "mean_direction": -35.60087683934966,
+          "resultant_length": 0.7955137718610418,
+          "directions": [
+            -21.2,
+            -21.6,
+            -20.3,
+            -21.7,
+            -119.7
+          ],
+          "verdict": "样本不足",
+          "train_windows": [
+            [
+              "S027C001P083R001A025",
+              1
+            ],
+            [
+              "S020C001P008R001A025",
+              0
+            ],
+            [
+              "S029C001P080R001A025",
+              1
+            ],
+            [
+              "S030C001P085R001A025",
+              8
+            ],
+            [
+              "S020C001P052R001A025",
+              0
+            ],
+            [
+              "S031C001P100R001A025",
+              5
+            ],
+            [
+              "S021C001P058R001A025",
+              3
+            ],
+            [
+              "S020C001P054R001A025",
+              4
+            ],
+            [
+              "S021C001P057R001A025",
+              2
+            ],
+            [
+              "S019C001P047R001A025",
+              9
+            ],
+            [
+              "S018C001P045R001A025",
+              10
+            ],
+            [
+              "S020C001P053R001A025",
+              3
+            ],
+            [
+              "S018C001P008R002A025",
+              25
+            ],
+            [
+              "S026C001P070R001A025",
+              0
+            ],
+            [
+              "S023C001P059R002A025",
+              0
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "reference": [
+    {
+      "window": 2,
+      "person": "B",
+      "action": "push",
+      "movers": 13,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 9,
+      "person": "A",
+      "action": "walk towards",
+      "movers": 15,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 20,
+      "person": "B",
+      "action": "push",
+      "movers": 11,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 38,
+      "person": "B",
+      "action": "push",
+      "movers": 10,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 45,
+      "person": "B",
+      "action": "kick",
+      "movers": 0,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": null
+    },
+    {
+      "window": 46,
+      "person": "B",
+      "action": "push",
+      "movers": 9,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 64,
+      "person": "A",
+      "action": "walk towards",
+      "movers": 15,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 66,
+      "person": "B",
+      "action": "push",
+      "movers": 10,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 96,
+      "person": "B",
+      "action": "push",
+      "movers": 8,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 147,
+      "person": "A",
+      "action": "follow",
+      "movers": 12,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 171,
+      "person": "A",
+      "action": "support",
+      "movers": 3,
+      "model_wrong_runs": 2,
+      "retrieval_wrong": null
+    },
+    {
+      "window": 177,
+      "person": "B",
+      "action": "carry together",
+      "movers": 1,
+      "model_wrong_runs": 5,
+      "retrieval_wrong": null
+    },
+    {
+      "window": 178,
+      "person": "A",
+      "action": "follow",
+      "movers": 12,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 178,
+      "person": "B",
+      "action": "follow",
+      "movers": 12,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 189,
+      "person": "B",
+      "action": "support",
+      "movers": 8,
+      "model_wrong_runs": 1,
+      "retrieval_wrong": true
+    },
+    {
+      "window": 190,
+      "person": "A",
+      "action": "carry together",
+      "movers": 0,
+      "model_wrong_runs": 3,
+      "retrieval_wrong": null
+    },
+    {
+      "window": 190,
+      "person": "B",
+      "action": "carry together",
+      "movers": 1,
+      "model_wrong_runs": 6,
+      "retrieval_wrong": null
+    },
+    {
+      "window": 194,
+      "person": "A",
+      "action": "follow",
+      "movers": 14,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 194,
+      "person": "B",
+      "action": "follow",
+      "movers": 10,
+      "model_wrong_runs": 6,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 214,
+      "person": "A",
+      "action": "follow",
+      "movers": 13,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 219,
+      "person": "A",
+      "action": "follow",
+      "movers": 13,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 219,
+      "person": "B",
+      "action": "follow",
+      "movers": 11,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 220,
+      "person": "A",
+      "action": "support",
+      "movers": 5,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 226,
+      "person": "A",
+      "action": "follow",
+      "movers": 15,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 231,
+      "person": "B",
+      "action": "carry together",
+      "movers": 0,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": null
+    },
+    {
+      "window": 232,
+      "person": "B",
+      "action": "support",
+      "movers": 3,
+      "model_wrong_runs": 6,
+      "retrieval_wrong": null
+    },
+    {
+      "window": 237,
+      "person": "A",
+      "action": "support",
+      "movers": 5,
+      "model_wrong_runs": 6,
+      "retrieval_wrong": true
+    },
+    {
+      "window": 237,
+      "person": "B",
+      "action": "support",
+      "movers": 4,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": null
+    },
+    {
+      "window": 239,
+      "person": "B",
+      "action": "follow",
+      "movers": 10,
+      "model_wrong_runs": 1,
+      "retrieval_wrong": false
+    },
+    {
+      "window": 246,
+      "person": "A",
+      "action": "follow",
+      "movers": 11,
+      "model_wrong_runs": 0,
+      "retrieval_wrong": false
+    }
+  ]
+}

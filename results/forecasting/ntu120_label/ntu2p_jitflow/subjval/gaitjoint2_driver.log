@@ -1,0 +1,16 @@
+训练 A2 s0
+训练 A2 s1
+训练 A2 s2
+评价 A2 s0
+评价 A2 s1
+评价 A2 s2
+Traceback (most recent call last):
+  File "scripts/run_ntu2p_gait_joint2.py", line 95, in <module>
+    main()
+  File "scripts/run_ntu2p_gait_joint2.py", line 78, in main
+    verdict = judge(per_seed, means)
+  File "scripts/run_ntu2p_gait_joint2.py", line 58, in judge
+    guards, _ = decide(cand, ref, 1.0)
+  File "/home/rpartx3080/CodeSpace/NTU2PForecast/scripts/run_ntu2p_footloss.py", line 54, in decide
+    ("骨长 ≤ 1e-5", cand["bone_rel_err_body"] <= 1e-5),
+KeyError: 'bone_rel_err_body'

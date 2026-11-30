@@ -30,6 +30,8 @@ CACHE_REPRESENTATION = "two_person_rot6d_fk_xyz_full_sequence"
 DEFAULT_CACHE_DIR = "results/forecasting/ntu120_label/ntu2p_xyz_seq_cache"
 # 增广用独立随机流，保证开关增广时序列与起点的抽样顺序不变（可配对比较）。
 AUGMENT_SEED_OFFSET = 7919
+# 聚焦过采样同样独立：关闭时不消耗任何随机数，开启时未被替换的槽位仍与原抽样一致。
+FOCUS_SEED_OFFSET = 15485
 
 
 def cache_file_path(cache_dir, split):
@@ -109,6 +111,16 @@ def _split_window(window, obs_len):
     return window[:, :obs_len].contiguous(), window[:, obs_len:].contiguous()
 
 
+def _group_windows(windows, name):
+    """[N,2] 的 (seq_index, start)，须按序列分组 -> (序列, 每序列窗口数, 偏移, 起点)。"""
+    if windows is None or int(windows.shape[0]) == 0:
+        raise ValueError("{} 窗口不能为空".format(name))
+    sequences, counts = torch.unique_consecutive(windows[:, 0], return_counts=True)
+    if int(torch.unique(sequences).numel()) != int(sequences.numel()):
+        raise ValueError("{} 窗口须按序列分组".format(name))
+    return sequences, counts, counts.cumsum(0) - counts, windows[:, 1].clone()
+
+
 class NTU2PXYZTrainSampler(object):
     """GPU 常驻随机截窗采样器。
 
@@ -116,9 +128,16 @@ class NTU2PXYZTrainSampler(object):
     相同，但每步都是满 batch；起点在 [0, length-window_len] 上均匀。全部随机数来自独立的 CPU
     `torch.Generator`（torch 1.7.1 的 CUDA generator 调 randperm 会段错误），不消耗全局 RNG，
     因此模型初始化与 dropout 的随机流和数据采样解耦。
+
+    focus_prob > 0 时，每个槽位再以该概率换成 focus（[N,2] 的 (seq_index, start)，按序列分组）里的窗口：
+    先在含合格窗口的序列里均匀抽序列，再在其合格起点里均匀抽起点，长序列不因窗口多而占更大比例。
+
+    allowed（同样格式）给定时只抽其中的窗口：逐 epoch 打乱的只是含可用窗口的序列，起点在该序列的可用起点里
+    均匀抽，随机数的消耗与不限制时相同；用于剔除标注伪迹。focus 须是 allowed 的子集。
     """
 
-    def __init__(self, cache, batch_size, seed=0, obs_len=DEFAULT_OBS_LEN, pred_len=DEFAULT_PRED_LEN, augment=None):
+    def __init__(self, cache, batch_size, seed=0, obs_len=DEFAULT_OBS_LEN, pred_len=DEFAULT_PRED_LEN, augment=None,
+                 focus=None, focus_prob=0.0, allowed=None):
         self.cache = cache
         self.batch_size = int(batch_size)
         self.obs_len = int(obs_len)
@@ -132,23 +151,62 @@ class NTU2PXYZTrainSampler(object):
         self.generator.manual_seed(self.seed)
         self.augment_generator = torch.Generator()
         self.augment_generator.manual_seed(self.seed + AUGMENT_SEED_OFFSET)
+        self.focus_generator = torch.Generator()
+        self.focus_generator.manual_seed(self.seed + FOCUS_SEED_OFFSET)
+        self.focus_prob = float(focus_prob)
+        if not 0.0 <= self.focus_prob <= 1.0:
+            raise ValueError("focus_prob 必须在 [0,1]")
+        if self.focus_prob > 0:
+            self._focus_sequences, self._focus_counts, self._focus_offsets, self._focus_starts = _group_windows(focus, "focus")
+        self._allowed_sequences = None
+        if allowed is not None:
+            grouped = _group_windows(allowed, "allowed")
+            self._allowed_sequences, self._allowed_counts, self._allowed_offsets, self._allowed_starts = grouped
+            self._allowed_position = torch.full((len(cache),), -1, dtype=torch.long)
+            self._allowed_position[grouped[0]] = torch.arange(int(grouped[0].numel()))
+            if self.focus_prob > 0:
+                keys = set(map(tuple, allowed.tolist()))
+                if not all(tuple(item) in keys for item in focus.tolist()):
+                    raise ValueError("focus 窗口须是 allowed 的子集")
         self._queue = torch.zeros(0, dtype=torch.long)
         self.epoch = 0
 
     def _next_sequences(self):
         while int(self._queue.numel()) < self.batch_size:
-            perm = torch.randperm(len(self.cache), generator=self.generator)
+            if self._allowed_sequences is None:
+                perm = torch.randperm(len(self.cache), generator=self.generator)
+            else:
+                perm = self._allowed_sequences[torch.randperm(int(self._allowed_sequences.numel()), generator=self.generator)]
             self._queue = torch.cat((self._queue, perm))
             self.epoch += 1
         seq_index = self._queue[: self.batch_size]
         self._queue = self._queue[self.batch_size :]
         return seq_index
 
+    def _apply_focus(self, seq_index, start):
+        # 无论是否替换都抽满三组随机数，随机流只取决于步数。
+        draw = torch.rand(3, self.batch_size, generator=self.focus_generator)
+        replace = draw[0] < self.focus_prob
+        total = int(self._focus_sequences.numel())
+        pick = (draw[1] * total).long().clamp_max(total - 1)
+        counts = self._focus_counts[pick]
+        within = torch.min((draw[2] * counts.float()).long(), counts - 1)
+        focus_start = self._focus_starts[self._focus_offsets[pick] + within]
+        return torch.where(replace, self._focus_sequences[pick], seq_index), torch.where(replace, focus_start, start)
+
     def sample(self):
         seq_index = self._next_sequences()
-        max_start = self.cache.lengths_cpu[seq_index] - self.window_len
         uniform = torch.rand(self.batch_size, generator=self.generator)
-        start = torch.min((uniform * (max_start + 1).float()).long(), max_start)
+        if self._allowed_sequences is None:
+            max_start = self.cache.lengths_cpu[seq_index] - self.window_len
+            start = torch.min((uniform * (max_start + 1).float()).long(), max_start)
+        else:
+            position = self._allowed_position[seq_index]
+            counts = self._allowed_counts[position]
+            within = torch.min((uniform * counts.float()).long(), counts - 1)
+            start = self._allowed_starts[self._allowed_offsets[position] + within]
+        if self.focus_prob > 0:
+            seq_index, start = self._apply_focus(seq_index, start)
         # 打包成一次 host->device 拷贝；non_blocking 避免与上一步 GPU 计算串行。
         packed = torch.stack((seq_index, start)).to(self.cache.device, non_blocking=True)
         window = self.cache.gather_windows(packed[0], packed[1], self.window_len)
@@ -174,6 +232,7 @@ class NTU2PXYZTrainSampler(object):
             [
                 ("generator", self.generator.get_state()),
                 ("augment_generator", self.augment_generator.get_state()),
+                ("focus_generator", self.focus_generator.get_state()),
                 ("queue", self._queue.clone()),
                 ("epoch", int(self.epoch)),
             ]
@@ -182,8 +241,48 @@ class NTU2PXYZTrainSampler(object):
     def load_state_dict(self, state):
         self.generator.set_state(state["generator"])
         self.augment_generator.set_state(state["augment_generator"])
+        if "focus_generator" in state:
+            self.focus_generator.set_state(state["focus_generator"])
         self._queue = state["queue"].clone()
         self.epoch = int(state["epoch"])
+
+
+SHORT_SEED_OFFSET = 104729
+
+
+class NTU2PShortWindowSampler(object):
+    """短于完整窗口的序列 -> 变长未来窗口（设计 20261129-175500 第 2 节）。
+
+    序列逐 epoch 打乱；起点在 [0, L−obs−min_future] 上均匀，可用未来 h = min(pred_len, L−s−obs)。
+    第 h 帧之后用序列末帧填充，返回的 mask [B,pred_len] 标出可监督的帧。独立 CPU generator，不影响主采样器。
+    """
+
+    def __init__(self, cache, batch_size, seed=0, obs_len=DEFAULT_OBS_LEN, pred_len=DEFAULT_PRED_LEN, min_future=20):
+        self.cache = cache
+        self.batch_size = int(batch_size)
+        self.obs_len, self.pred_len, self.min_future = int(obs_len), int(pred_len), int(min_future)
+        if int(cache.lengths_cpu.min().item()) < self.obs_len + self.min_future:
+            raise ValueError("短序列缓存中存在短于 obs_len+min_future 的序列")
+        self.generator = torch.Generator()
+        self.generator.manual_seed(int(seed) + SHORT_SEED_OFFSET)
+        self._queue = torch.zeros(0, dtype=torch.long)
+
+    def sample(self):
+        while int(self._queue.numel()) < self.batch_size:
+            self._queue = torch.cat((self._queue, torch.randperm(len(self.cache), generator=self.generator)))
+        seq_index, self._queue = self._queue[: self.batch_size], self._queue[self.batch_size :]
+        lengths = self.cache.lengths_cpu[seq_index]
+        max_start = lengths - self.obs_len - self.min_future
+        start = torch.min((torch.rand(self.batch_size, generator=self.generator) * (max_start + 1).float()).long(), max_start)
+        horizon = torch.clamp(lengths - start - self.obs_len, max=self.pred_len)
+        local = start.unsqueeze(1) + torch.arange(self.obs_len + self.pred_len).unsqueeze(0)
+        local = torch.min(local, (lengths - 1).unsqueeze(1))
+        frames = (self.cache.offsets_cpu[seq_index].unsqueeze(1) + local).to(self.cache.device, non_blocking=True)
+        window = self.cache.xyz[frames]
+        mask = (torch.arange(self.pred_len).unsqueeze(0) < horizon.unsqueeze(1)).to(self.cache.device, dtype=torch.float32)
+        obs_xyz, target_xyz = _split_window(window, self.obs_len)
+        return OrderedDict([("obs_xyz", obs_xyz), ("target_xyz", target_xyz), ("mask", mask),
+                            ("action", self.cache.actions[seq_index.to(self.cache.device)])])
 
 
 def center_starts(lengths, window_len):

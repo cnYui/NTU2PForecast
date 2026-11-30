@@ -1,0 +1,132 @@
+{
+  "rows": {
+    "BR:ode0": {
+      "mpjpe": 0.1691089686353197,
+      "xyz_mse": 0.02015073905861088,
+      "xyz_mae": 0.08203622192023736,
+      "primary_excess_antic": 0.033029980545505065,
+      "missed_contact_total": 43,
+      "contact_rmse_push": 0.20695012098748178,
+      "contact_rmse_all": 0.19179383788048257,
+      "wrong_overlap": 0.004939271255060729,
+      "slide_frame_ratio": 0.198842345672602,
+      "step_count": 1.3904109589041096,
+      "jerk_body": 15.373347408535,
+      "foot_penetration_ratio": 0.0680161943319838,
+      "bone_rel_err_body": 1.059678918384041e-07,
+      "dct_mid_ratio": 0.23210420299426626,
+      "gait_sep_corr_f01_10": 0.4601042112187775,
+      "dct_low_ratio": 0.626536431518481,
+      "stance_fraction": 0.445,
+      "lr_forward_vel_corr": -0.06854512374040465,
+      "skate_gt_contact_speed_walk": 0.20623637978451737,
+      "leg_err": 0.127346180502284
+    },
+    "v4b（权重 3）": {
+      "mpjpe": 0.16974786454849397,
+      "xyz_mse": 0.02016338865887298,
+      "xyz_mae": 0.08232040332275846,
+      "primary_excess_antic": 0.033029980545505065,
+      "missed_contact_total": 43,
+      "contact_rmse_push": 0.20695012098748178,
+      "contact_rmse_all": 0.19179383788048257,
+      "wrong_overlap": 0.006234817813765182,
+      "slide_frame_ratio": 0.02890502040983085,
+      "step_count": 2.1095890410958904,
+      "jerk_body": 20.53001226347538,
+      "foot_penetration_ratio": 0.018097165991902833,
+      "bone_rel_err_body": 1.1032910776837217e-07,
+      "dct_mid_ratio": 0.25673706001097635,
+      "gait_sep_corr_f01_10": 0.4789499304635175,
+      "dct_low_ratio": 0.6327719433217884,
+      "stance_fraction": 0.36376712328767125,
+      "lr_forward_vel_corr": -0.2891166209535909,
+      "skate_gt_contact_speed_walk": 0.27836210867982797,
+      "leg_err": 0.13320265525150043
+    },
+    "权重 10": {
+      "mpjpe": 0.16968970067105313,
+      "xyz_mse": 0.02016781687525361,
+      "xyz_mae": 0.08230073191979637,
+      "primary_excess_antic": 0.033029980545505065,
+      "missed_contact_total": 43,
+      "contact_rmse_push": 0.20695012098748178,
+      "contact_rmse_all": 0.19179383788048257,
+      "wrong_overlap": 0.005587044534412955,
+      "slide_frame_ratio": 0.030294539541803486,
+      "step_count": 2.0616438356164384,
+      "jerk_body": 20.674228162589785,
+      "foot_penetration_ratio": 0.019068825910931175,
+      "bone_rel_err_body": 1.1019482420483837e-07,
+      "dct_mid_ratio": 0.25911653252361516,
+      "gait_sep_corr_f01_10": 0.4388600414545497,
+      "dct_low_ratio": 0.6316992449868745,
+      "stance_fraction": 0.3753424657534246,
+      "lr_forward_vel_corr": -0.2721142959328346,
+      "skate_gt_contact_speed_walk": 0.2741780347998569,
+      "leg_err": 0.13266951459998869
+    },
+    "权重 30": {
+      "mpjpe": 0.16951474131118913,
+      "xyz_mse": 0.020145108516098034,
+      "xyz_mae": 0.0821997549550736,
+      "primary_excess_antic": 0.033029980545505065,
+      "missed_contact_total": 43,
+      "contact_rmse_push": 0.20695012098748178,
+      "contact_rmse_all": 0.19179383788048257,
+      "wrong_overlap": 0.0051012145748987854,
+      "slide_frame_ratio": 0.030137951240097008,
+      "step_count": 2.0616438356164384,
+      "jerk_body": 20.105405181214532,
+      "foot_penetration_ratio": 0.02125506072874494,
+      "bone_rel_err_body": 1.102543259397885e-07,
+      "dct_mid_ratio": 0.25426601236436774,
+      "gait_sep_corr_f01_10": 0.4510727892460735,
+      "dct_low_ratio": 0.6303270761082681,
+      "stance_fraction": 0.3980821917808219,
+      "lr_forward_vel_corr": -0.3323359730015612,
+      "skate_gt_contact_speed_walk": 0.26686922113175043,
+      "leg_err": 0.13106573092076412
+    }
+  },
+  "verdicts": {
+    "权重 10": {
+      "guards": {
+        "mpjpe ≤ 1.0×BR": false,
+        "xyz_mse ≤ 1.02×BR": true,
+        "jerk ≤ 24.5": true,
+        "穿地 ≤ BR+0.01": true,
+        "骨长 ≤ 1e-5": true,
+        "摆动 gate": true,
+        "超额后退 ≤ 1.1×BR": true,
+        "漏接触 ≤ 1.1×BR": true
+      },
+      "extra_gait": {
+        "滑行 ≤ .06": true,
+        "步数 ≥ 1.9": true,
+        "左右交替 ≤ −.25": true,
+        "穿地 ≤ .03": true
+      },
+      "level": "无效"
+    },
+    "权重 30": {
+      "guards": {
+        "mpjpe ≤ 1.0×BR": false,
+        "xyz_mse ≤ 1.02×BR": true,
+        "jerk ≤ 24.5": true,
+        "穿地 ≤ BR+0.01": true,
+        "骨长 ≤ 1e-5": true,
+        "摆动 gate": true,
+        "超额后退 ≤ 1.1×BR": true,
+        "漏接触 ≤ 1.1×BR": true
+      },
+      "extra_gait": {
+        "滑行 ≤ .06": true,
+        "步数 ≥ 1.9": true,
+        "左右交替 ≤ −.25": true,
+        "穿地 ≤ .03": true
+      },
+      "level": "无效"
+    }
+  }
+}

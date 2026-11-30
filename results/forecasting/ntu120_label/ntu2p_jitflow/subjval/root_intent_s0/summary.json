@@ -1,0 +1,337 @@
+{
+  "seed": 0,
+  "reference": {
+    "full": {
+      "mpjpe": 0.16974786454849397,
+      "xyz_mse": 0.02016338865887298,
+      "xyz_mae": 0.08232040332275846,
+      "primary_excess_antic": 0.033029980545505065,
+      "missed_contact_total": 43,
+      "contact_rmse_push": 0.20695012098748178,
+      "contact_rmse_all": 0.19179383788048257,
+      "wrong_overlap": 0.006234817813765182,
+      "slide_frame_ratio": 0.02890502040983085,
+      "step_count": 2.1095890410958904,
+      "jerk_body": 20.53001226347538,
+      "foot_penetration_ratio": 0.018097165991902833,
+      "bone_rel_err_body": 1.1032910776837217e-07,
+      "dct_mid_ratio": 0.25673706001097635,
+      "gait_sep_corr_f01_10": 0.4789499304635175,
+      "dct_low_ratio": 0.6327719433217884,
+      "stance_fraction": 0.36376712328767125,
+      "lr_forward_vel_corr": -0.2891166209535909,
+      "skate_gt_contact_speed_walk": 0.27836210867982797
+    },
+    "root": {
+      "R1": 0.30197946321801195,
+      "R2": 0.14482758620689656,
+      "R3": 0.08275862068965517,
+      "R4": 1,
+      "ang_err_median": 7.574049541956068,
+      "speed_ratio_median": 0.9235965034864682
+    }
+  },
+  "rows": {
+    "RI1-T": {
+      "full": {
+        "mpjpe": 0.1922414862071937,
+        "xyz_mse": 0.04524843820826969,
+        "xyz_mae": 0.09139374028212628,
+        "primary_excess_antic": 0.04213853359752306,
+        "missed_contact_total": 48,
+        "contact_rmse_push": 0.27231377010712887,
+        "contact_rmse_all": 0.3724815332466143,
+        "wrong_overlap": 0.004048582995951417,
+        "slide_frame_ratio": 0.03776795098185246,
+        "step_count": 2.006849315068493,
+        "jerk_body": 19.048103635210776,
+        "foot_penetration_ratio": 0.017935222672064776,
+        "bone_rel_err_body": 2.0673181908269975e-07,
+        "dct_mid_ratio": 0.2579079724173535,
+        "gait_sep_corr_f01_10": 0.40382414989116244,
+        "dct_low_ratio": 0.633508319651024,
+        "stance_fraction": 0.3782191780821918,
+        "lr_forward_vel_corr": -0.28064855914283204,
+        "skate_gt_contact_speed_walk": 0.27918989126545035
+      },
+      "root": {
+        "R1": 0.3948783299493468,
+        "R2": 0.21379310344827587,
+        "R3": 0.14482758620689656,
+        "R4": 0,
+        "ang_err_median": 7.8664108103649015,
+        "speed_ratio_median": 0.8025470880502905
+      },
+      "guards": {
+        "mpjpe ≤ 1.005×主线": false,
+        "xyz_mse ≤ 1.02×主线": false,
+        "jerk ≤ 24.5": true,
+        "穿地 ≤ 主线+0.01": true,
+        "骨长 ≤ 1e-5": true,
+        "摆动 gate": true,
+        "超额后退 ≤ 1.1×主线": false,
+        "漏接触 ≤ 1.1×主线": false,
+        "滑行 ≤ 主线+0.01": true,
+        "步数 ≥ 主线−0.10": false,
+        "重叠窗口不增加": true
+      },
+      "improve": {
+        "R1 ≤ 0.95×": false,
+        "R2 ≤ 0.75×": false,
+        "R3 ≤ 0.75×": false
+      },
+      "level": "无效"
+    },
+    "RI1-TR": {
+      "full": {
+        "mpjpe": 0.1939070983092312,
+        "xyz_mse": 0.04525880836825139,
+        "xyz_mae": 0.0923750360424702,
+        "primary_excess_antic": 0.04112451559309425,
+        "missed_contact_total": 47,
+        "contact_rmse_push": 0.2612650542334375,
+        "contact_rmse_all": 0.3687824078985777,
+        "wrong_overlap": 0.005668016194331984,
+        "slide_frame_ratio": 0.03551721320782796,
+        "step_count": 1.9794520547945205,
+        "jerk_body": 19.123722541589203,
+        "foot_penetration_ratio": 0.019068825910931175,
+        "bone_rel_err_body": 2.1400516799125011e-07,
+        "dct_mid_ratio": 0.26473767108554636,
+        "gait_sep_corr_f01_10": 0.41236573965309126,
+        "dct_low_ratio": 0.6710992956248025,
+        "stance_fraction": 0.3703424657534247,
+        "lr_forward_vel_corr": -0.2882989973628064,
+        "skate_gt_contact_speed_walk": 0.27995067122419537
+      },
+      "root": {
+        "R1": 0.3948783299493468,
+        "R2": 0.21379310344827587,
+        "R3": 0.14482758620689656,
+        "R4": 0,
+        "ang_err_median": 7.8664108103649015,
+        "speed_ratio_median": 0.8025470880502905
+      },
+      "guards": {
+        "mpjpe ≤ 1.005×主线": false,
+        "xyz_mse ≤ 1.02×主线": false,
+        "jerk ≤ 24.5": true,
+        "穿地 ≤ 主线+0.01": true,
+        "骨长 ≤ 1e-5": true,
+        "摆动 gate": true,
+        "超额后退 ≤ 1.1×主线": false,
+        "漏接触 ≤ 1.1×主线": true,
+        "滑行 ≤ 主线+0.01": true,
+        "步数 ≥ 主线−0.10": false,
+        "重叠窗口不增加": true
+      },
+      "improve": {
+        "R1 ≤ 0.95×": false,
+        "R2 ≤ 0.75×": false,
+        "R3 ≤ 0.75×": false
+      },
+      "level": "无效"
+    },
+    "RI6-T": {
+      "full": {
+        "mpjpe": 0.24439765422450385,
+        "xyz_mse": 0.2577094729793699,
+        "xyz_mae": 0.11249828432132358,
+        "primary_excess_antic": 0.05530360478219897,
+        "missed_contact_total": 62,
+        "contact_rmse_push": 0.2787232377047877,
+        "contact_rmse_all": 1.0065056697465153,
+        "wrong_overlap": 0.013522267206477733,
+        "slide_frame_ratio": 0.03975924052096567,
+        "step_count": 2.0684931506849313,
+        "jerk_body": 20.47361272027831,
+        "foot_penetration_ratio": 0.016437246963562753,
+        "bone_rel_err_body": 2.0892420010451972e-07,
+        "dct_mid_ratio": 0.25998732107172806,
+        "gait_sep_corr_f01_10": 0.4321783716516129,
+        "dct_low_ratio": 0.6331517334905501,
+        "stance_fraction": 0.3611643835616439,
+        "lr_forward_vel_corr": -0.2563231681655711,
+        "skate_gt_contact_speed_walk": 0.30205825788259477
+      },
+      "root": {
+        "R1": 0.6180025746260837,
+        "R2": 0.23448275862068965,
+        "R3": 0.18620689655172415,
+        "R4": 3,
+        "ang_err_median": 9.668727551990031,
+        "speed_ratio_median": 0.8461878700940871
+      },
+      "guards": {
+        "mpjpe ≤ 1.005×主线": false,
+        "xyz_mse ≤ 1.02×主线": false,
+        "jerk ≤ 24.5": true,
+        "穿地 ≤ 主线+0.01": true,
+        "骨长 ≤ 1e-5": true,
+        "摆动 gate": true,
+        "超额后退 ≤ 1.1×主线": false,
+        "漏接触 ≤ 1.1×主线": false,
+        "滑行 ≤ 主线+0.01": false,
+        "步数 ≥ 主线−0.10": true,
+        "重叠窗口不增加": false
+      },
+      "improve": {
+        "R1 ≤ 0.95×": false,
+        "R2 ≤ 0.75×": false,
+        "R3 ≤ 0.75×": false
+      },
+      "level": "无效"
+    },
+    "RI6-TR": {
+      "full": {
+        "mpjpe": 0.2478470862635717,
+        "xyz_mse": 0.25796748142734716,
+        "xyz_mae": 0.11437387583468124,
+        "primary_excess_antic": 0.05650302944906904,
+        "missed_contact_total": 73,
+        "contact_rmse_push": 0.2706225866267757,
+        "contact_rmse_all": 1.003723334065275,
+        "wrong_overlap": 0.010769230769230769,
+        "slide_frame_ratio": 0.042194836980929844,
+        "step_count": 1.9452054794520548,
+        "jerk_body": 20.59678906121815,
+        "foot_penetration_ratio": 0.016477732793522267,
+        "bone_rel_err_body": 2.1589208843084269e-07,
+        "dct_mid_ratio": 0.26577096905488284,
+        "gait_sep_corr_f01_10": 0.4342172071257511,
+        "dct_low_ratio": 0.6607566350570147,
+        "stance_fraction": 0.34815068493150686,
+        "lr_forward_vel_corr": -0.25174792918991884,
+        "skate_gt_contact_speed_walk": 0.3128408380768745
+      },
+      "root": {
+        "R1": 0.6180025746260837,
+        "R2": 0.23448275862068965,
+        "R3": 0.18620689655172415,
+        "R4": 3,
+        "ang_err_median": 9.668727551990031,
+        "speed_ratio_median": 0.8461878700940871
+      },
+      "guards": {
+        "mpjpe ≤ 1.005×主线": false,
+        "xyz_mse ≤ 1.02×主线": false,
+        "jerk ≤ 24.5": true,
+        "穿地 ≤ 主线+0.01": true,
+        "骨长 ≤ 1e-5": true,
+        "摆动 gate": true,
+        "超额后退 ≤ 1.1×主线": false,
+        "漏接触 ≤ 1.1×主线": false,
+        "滑行 ≤ 主线+0.01": false,
+        "步数 ≥ 主线−0.10": false,
+        "重叠窗口不增加": false
+      },
+      "improve": {
+        "R1 ≤ 0.95×": false,
+        "R2 ≤ 0.75×": false,
+        "R3 ≤ 0.75×": false
+      },
+      "level": "无效"
+    },
+    "RI6-TR-mean": {
+      "full": {
+        "mpjpe": 0.22928722872425186,
+        "xyz_mse": 0.12310217516986947,
+        "xyz_mae": 0.10700793142019496,
+        "primary_excess_antic": 0.052541024183603145,
+        "missed_contact_total": 71,
+        "contact_rmse_push": 0.25960192384506636,
+        "contact_rmse_all": 0.6344017603262337,
+        "wrong_overlap": 0.009878542510121458,
+        "slide_frame_ratio": 0.03948166695314111,
+        "step_count": 2.0273972602739727,
+        "jerk_body": 19.71490240983112,
+        "foot_penetration_ratio": 0.016356275303643725,
+        "bone_rel_err_body": 2.1511383528742442e-07,
+        "dct_mid_ratio": 0.2605173287490511,
+        "gait_sep_corr_f01_10": 0.48025028127719965,
+        "dct_low_ratio": 0.6470768888540244,
+        "stance_fraction": 0.3492465753424658,
+        "lr_forward_vel_corr": -0.2733204071541628,
+        "skate_gt_contact_speed_walk": 0.30301103930203704
+      },
+      "root": {
+        "R1": 0.5442193817588296,
+        "R2": 0.25517241379310346,
+        "R3": 0.15862068965517243,
+        "R4": 2,
+        "ang_err_median": 9.837005503365017,
+        "speed_ratio_median": 0.8164634903233652
+      },
+      "guards": {
+        "mpjpe ≤ 1.005×主线": false,
+        "xyz_mse ≤ 1.02×主线": false,
+        "jerk ≤ 24.5": true,
+        "穿地 ≤ 主线+0.01": true,
+        "骨长 ≤ 1e-5": true,
+        "摆动 gate": true,
+        "超额后退 ≤ 1.1×主线": false,
+        "漏接触 ≤ 1.1×主线": false,
+        "滑行 ≤ 主线+0.01": false,
+        "步数 ≥ 主线−0.10": true,
+        "重叠窗口不增加": false
+      },
+      "improve": {
+        "R1 ≤ 0.95×": false,
+        "R2 ≤ 0.75×": false,
+        "R3 ≤ 0.75×": false
+      },
+      "level": "参照（不参与判定）"
+    },
+    "RI6-TR-oracle": {
+      "full": {
+        "mpjpe": 0.19483519595885565,
+        "xyz_mse": 0.04931835815129493,
+        "xyz_mae": 0.09340062520281989,
+        "primary_excess_antic": 0.06984547176690692,
+        "missed_contact_total": 63,
+        "contact_rmse_push": 0.23940746569188368,
+        "contact_rmse_all": 0.38475819348212054,
+        "wrong_overlap": 0.006882591093117409,
+        "slide_frame_ratio": 0.04370694980968912,
+        "step_count": 2.0684931506849313,
+        "jerk_body": 19.949954997954876,
+        "foot_penetration_ratio": 0.01582995951417004,
+        "bone_rel_err_body": 2.1435098634875114e-07,
+        "dct_mid_ratio": 0.2659826173422855,
+        "gait_sep_corr_f01_10": 0.4715011480298913,
+        "dct_low_ratio": 0.6494919217467106,
+        "stance_fraction": 0.3493150684931507,
+        "lr_forward_vel_corr": -0.3027561828035715,
+        "skate_gt_contact_speed_walk": 0.29415281240268615
+      },
+      "root": {
+        "R1": 0.35290464461502147,
+        "R2": 0.18620689655172415,
+        "R3": 0.08275862068965517,
+        "R4": 0,
+        "ang_err_median": 7.2801020247157835,
+        "speed_ratio_median": 0.8665573479440467
+      },
+      "guards": {
+        "mpjpe ≤ 1.005×主线": false,
+        "xyz_mse ≤ 1.02×主线": false,
+        "jerk ≤ 24.5": true,
+        "穿地 ≤ 主线+0.01": true,
+        "骨长 ≤ 1e-5": true,
+        "摆动 gate": true,
+        "超额后退 ≤ 1.1×主线": false,
+        "漏接触 ≤ 1.1×主线": false,
+        "滑行 ≤ 主线+0.01": false,
+        "步数 ≥ 主线−0.10": true,
+        "重叠窗口不增加": true
+      },
+      "improve": {
+        "R1 ≤ 0.95×": false,
+        "R2 ≤ 0.75×": false,
+        "R3 ≤ 0.75×": false
+      },
+      "level": "参照（不参与判定）"
+    }
+  },
+  "chosen": null
+}
