@@ -23,7 +23,7 @@ from data_loaders.forecasting.ntu_2p_diffusion import (
     DEFAULT_PRED_LEN,
     load_ntu_2p_diffusion_manifest,
 )
-from utils.paths import CACHE_ORIGINAL
+from utils.paths import CACHE_ORIGINAL, resolve_legacy
 
 
 CACHE_FORMAT_VERSION = 1
@@ -87,7 +87,7 @@ class NTU2PXYZSeqCache(object):
 
     @classmethod
     def load(cls, cache_dir, split, manifest_path=None, device="cpu"):
-        payload = torch.load(cache_file_path(cache_dir, split), map_location="cpu")
+        payload = torch.load(cache_file_path(str(resolve_legacy(cache_dir)), split), map_location="cpu")
         if str(payload["config"]["split"]) != split:
             raise ValueError("缓存文件 split={} 与请求 {} 不一致".format(payload["config"]["split"], split))
         if manifest_path is not None:

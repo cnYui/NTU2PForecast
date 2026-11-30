@@ -29,7 +29,7 @@ import torch
 
 from data_loaders.forecasting.ntu_2p_diffusion import DEFAULT_OBS_LEN, DEFAULT_PRED_LEN
 from utils.ntu2p_canonical import canonical_frame, canonicalize
-from utils.paths import RETRIEVAL_BANK_DIR
+from utils.paths import RETRIEVAL_BANK_DIR, resolve_legacy
 
 
 BANK_FORMAT_VERSION = 1
@@ -209,7 +209,7 @@ class NTU2PRetrievalBank(object):
 
     @classmethod
     def load(cls, path, train_cache, device="cpu", checksum_tol=1e-4):
-        payload = torch.load(str(path), map_location="cpu")
+        payload = torch.load(str(resolve_legacy(path)), map_location="cpu")
         config = payload["config"]
         if int(config.get("format_version", -1)) != BANK_FORMAT_VERSION:
             raise ValueError("检索库 format_version={} 不受支持".format(config.get("format_version")))

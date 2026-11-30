@@ -20,7 +20,7 @@ from data_loaders.forecasting.ntu2p_xyz_seq_cache import NTU2PXYZSeqCache, NTU2P
 from model.ntu2p_stgcn import FID_JOINTS, XYZSTGCN, recognizer_input
 from train.train_ntu2p_v2 import _device
 from utils.fixseed import fixseed
-from utils.paths import CACHE_ORIGINAL, CACHE_SUBJVAL, MANIFEST_ORIGINAL, MANIFEST_SUBJVAL, resolve_legacy_args
+from utils.paths import CACHE_ORIGINAL, CACHE_SUBJVAL, MANIFEST_ORIGINAL, MANIFEST_SUBJVAL, refuse_existing_run, resolve_legacy_args
 
 NUM_ACTIONS = 26
 # 项目已有的识别门槛（ReGenNet eval/action_xyz_classifier.py 的 GATE_THRESHOLDS）。
@@ -85,9 +85,11 @@ def _write_json(path, value):
 def train(args):
     device = _device(args)
     fixseed(args.seed)
+    if not args.overwrite:
+        if os.path.exists(os.path.join(args.save_dir, "recognizer.pt")):
+            raise FileExistsError("{} 已有 recognizer.pt，需 --overwrite".format(args.save_dir))
+        refuse_existing_run(args.save_dir, args, build_arg_parser())
     os.makedirs(args.save_dir, exist_ok=True)
-    if os.path.exists(os.path.join(args.save_dir, "recognizer.pt")) and not args.overwrite:
-        raise FileExistsError("{} 已有 recognizer.pt，需 --overwrite".format(args.save_dir))
     _write_json(os.path.join(args.save_dir, "args.json"), vars(args))
 
     train_cache = NTU2PXYZSeqCache.load(args.cache_dir, "train", args.manifest_path, device=device)

@@ -11,6 +11,7 @@ from model.forecasting_ntu_xyz import (
     create_ntu_label_xyz_model_from_config,
 )
 from model.two_person_transformer import TwoPersonForecastingDecoder, TwoPersonInteractionEncoder
+from utils.paths import resolve_legacy
 from utils.ntu_smplx_2p_xyz import (
     NTU_SMPLX_BODY_JOINTS,
     XYZ_COORD_DIM,
@@ -351,6 +352,7 @@ def create_ntu2p_residual_refiner_from_checkpoint(path, device, config=None):
 
 
 def load_ntu2p_residual_refiner_checkpoint(path, device):
+    path = str(resolve_legacy(path))
     state = torch.load(path, map_location=device)
     if state.get("model_type") != MODEL_TYPE:
         raise ValueError("checkpoint model_type 必须是 {}".format(MODEL_TYPE))
