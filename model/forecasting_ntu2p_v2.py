@@ -350,6 +350,10 @@ def load_ntu2p_model_checkpoint(path, device):
     if model_type == "ntu2p_contact_graph_diffusion":
         # 接触图纠正器是已否决路线，依赖整套旧扩散代码，未随本项目提取；需要时回 ReGenNet 评估。
         raise ValueError("接触图纠正器 checkpoint 只能在 ReGenNet 仓库中加载：{}".format(path))
+    if model_type == "ntu2p_rot6d_flow":
+        from model.forecasting_ntu2p_rot6d_flow import load_ntu2p_rot6d_flow_checkpoint
+
+        return load_ntu2p_rot6d_flow_checkpoint(path, device)
     if model_type == "ntu2p_jit_flow":
         from model.forecasting_ntu2p_jitflow import load_ntu2p_jitflow_checkpoint
 

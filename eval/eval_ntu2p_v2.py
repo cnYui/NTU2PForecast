@@ -245,7 +245,15 @@ def evaluate(args):
         if not hasattr(model, "canonical_ab_fallback"):
             raise ValueError("该模型不使用场景规范系，不能覆盖 canonical_ab_fallback")
         model.canonical_ab_fallback = args.override_canonical_ab_fallback
-    is_flow = getattr(model, "model_type", None) == "ntu2p_jit_flow"
+    is_flow = getattr(model, "model_type", None) in ("ntu2p_jit_flow", "ntu2p_rot6d_flow")
+    rot_cache = None
+    if getattr(model, "needs_rot6d", False):
+        # R6 的输入是关节旋转：按 (sample_id, start) 从与 xyz 缓存逐帧对齐的 rot6d 缓存取同一观测窗口。
+        from data_loaders.forecasting.ntu2p_rot6d_seq_cache import NTU2PRot6dSeqCache
+
+        if not args.rot_cache_dir:
+            raise ValueError("R6 checkpoint 需要 --rot_cache_dir（与 --cache_dir 同 manifest 的 rot6d 缓存）")
+        rot_cache = NTU2PRot6dSeqCache.load(args.rot_cache_dir, args.split, device=device, xyz_cache=cache)
     if is_flow:
         # 读出方式与采样设置只影响推理；样本噪声来自模型自带的 CPU generator，固定 seed 下逐位可复现。
         model.readout = args.flow_readout
@@ -281,6 +289,10 @@ def evaluate(args):
             # 所有 split 同一规则：检索排除同受试者（val 受试者全在 train 中，test 天然不重叠）。
             performer = performer_ids([item["sample_id"] for item in batch["meta"]]).to(device)
             context = OrderedDict([("performer", performer)])
+            if rot_cache is not None:
+                seq_index = rot_cache.index_of([item["sample_id"] for item in batch["meta"]])
+                start = torch.tensor([int(item["start"]) for item in batch["meta"]], dtype=torch.long)
+                context.update(rot_cache.context(seq_index, start, args.obs_len))
             details = forward_details(model, obs_xyz, action, context)
             if blend_module is not None:
                 details["posthoc_root_blend"] = posthoc_root_blend(
@@ -363,7 +375,7 @@ def evaluate(args):
             if key in data:
                 natural_variants[key] = data[key]
         result["naturalness"] = naturalness_block(obs_all, target_all, natural_variants)
-    if getattr(model, "model_type", None) in ("ntu2p_contact_graph_diffusion", "ntu2p_jit_flow") or args.interaction_metrics:
+    if getattr(model, "model_type", None) in ("ntu2p_contact_graph_diffusion", "ntu2p_jit_flow", "ntu2p_rot6d_flow") or args.interaction_metrics:
         from utils.ntu2p_contact_graph import contact_metrics
         from utils.ntu2p_interaction_timing import interaction_timing_block
 
@@ -414,6 +426,7 @@ def build_arg_parser():
     parser.add_argument("--output", required=True)
     parser.add_argument("--manifest_path", default=DEFAULT_MANIFEST)
     parser.add_argument("--cache_dir", default=DEFAULT_CACHE_DIR)
+    parser.add_argument("--rot_cache_dir", default=None, help="R6（rot6d 输入）checkpoint 需要：与 --cache_dir 同 manifest 的 rot6d 缓存")
     parser.add_argument("--baseline_checkpoint", default=DEFAULT_BASELINE, help="计算 base 指标与 gate 的冻结独立单人 base")
     parser.add_argument("--retrieval_bank", default=None, help="检索库；缺省用 checkpoint 中记录的路径，再缺省用默认库")
     parser.add_argument("--posthoc_root_blend", type=float, default=0.0, help="β>0 时另报'模型输出 + 事后只混合检索 root'的免训练参考")
