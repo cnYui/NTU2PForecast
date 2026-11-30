@@ -1,0 +1,119 @@
+[
+  {
+    "index": 10,
+    "group": "走开",
+    "sample_id": "S001C001P004R001A011",
+    "action": "walking apart",
+    "mpjpe": {
+      "C": 0.18561933839900382,
+      "PL": 0.16256081771293482,
+      "JL": 0.18705672320288286
+    },
+    "video": "case_010_S001C001P004R001A011.mp4",
+    "poster": "case_010_S001C001P004R001A011.jpg"
+  },
+  {
+    "index": 216,
+    "group": "一起搬东西",
+    "sample_id": "S029C001P049R002A020",
+    "action": "carry together",
+    "mpjpe": {
+      "C": 0.17844304371260197,
+      "PL": 0.1419408716589796,
+      "JL": 0.17892521372887116
+    },
+    "video": "case_216_S029C001P049R002A020.mp4",
+    "poster": "case_216_S029C001P049R002A020.jpg"
+  },
+  {
+    "index": 194,
+    "group": "跟随",
+    "sample_id": "S026C001P074R001A022",
+    "action": "follow",
+    "mpjpe": {
+      "C": 0.3897351610819225,
+      "PL": 0.32158443197011316,
+      "JL": 0.3697400107737619
+    },
+    "video": "case_194_S026C001P074R001A022.mp4",
+    "poster": "case_194_S026C001P074R001A022.jpg"
+  },
+  {
+    "index": 28,
+    "group": "推人",
+    "sample_id": "S005C001P004R002A003",
+    "action": "pushing",
+    "mpjpe": {
+      "C": 0.1880565497700799,
+      "PL": 0.21897815358928538,
+      "JL": 0.18964772994996304
+    },
+    "video": "case_028_S005C001P004R002A003.mp4",
+    "poster": "case_028_S005C001P004R002A003.jpg"
+  },
+  {
+    "index": 47,
+    "group": "拥抱",
+    "sample_id": "S007C001P027R002A006",
+    "action": "hugging",
+    "mpjpe": {
+      "C": 0.1847921949911829,
+      "PL": 0.18793667110837645,
+      "JL": 0.17303380821959333
+    },
+    "video": "case_047_S007C001P027R002A006.mp4",
+    "poster": "case_047_S007C001P027R002A006.jpg"
+  },
+  {
+    "index": 51,
+    "group": "走开（无伪迹居中）",
+    "sample_id": "S007C001P027R002A011",
+    "action": "walking apart",
+    "mpjpe": {
+      "C": 0.18231108230861848,
+      "PL": 0.17130737627657333,
+      "JL": 0.15688703785653307
+    },
+    "video": "case_051_S007C001P027R002A011.mp4",
+    "poster": "case_051_S007C001P027R002A011.jpg"
+  },
+  {
+    "index": 0,
+    "group": "出拳（漏接触）",
+    "sample_id": "S001C001P004R001A001",
+    "action": "punching/slapping",
+    "mpjpe": {
+      "C": 0.16402870973268657,
+      "PL": 0.1800761417991867,
+      "JL": 0.20396157055610226
+    },
+    "video": "case_000_S001C001P004R001A001.mp4",
+    "poster": "case_000_S001C001P004R001A001.jpg"
+  },
+  {
+    "index": 58,
+    "group": "出拳（漏接触）",
+    "sample_id": "S008C001P031R002A001",
+    "action": "punching/slapping",
+    "mpjpe": {
+      "C": 0.13551902400682697,
+      "PL": 0.16707142896524746,
+      "JL": 0.15992428431504563
+    },
+    "video": "case_058_S008C001P031R002A001.mp4",
+    "poster": "case_058_S008C001P031R002A001.jpg"
+  },
+  {
+    "index": 150,
+    "group": "搀扶（漏接触）",
+    "sample_id": "S019C001P049R001A025",
+    "action": "support with hand",
+    "mpjpe": {
+      "C": 0.21932533588314593,
+      "PL": 0.22470654127443976,
+      "JL": 0.199630382361007
+    },
+    "video": "case_150_S019C001P049R001A025.mp4",
+    "poster": "case_150_S019C001P049R001A025.jpg"
+  }
+]

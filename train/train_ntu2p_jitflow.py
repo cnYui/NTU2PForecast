@@ -54,6 +54,7 @@ BODY_JOINTS = 22
 
 PIPELINE = "ntu2p_xyz_seq_cache"
 ARCH = "jit_flow"
+JOINT_SEED_OFFSET = 7919  # 联合训练外部批的采样种子偏移：与 NTU 批、短序列批的窗口序列互不相关
 
 
 def check_args(args):
@@ -79,6 +80,8 @@ def check_args(args):
         raise ValueError("自洽锁脚损失借用脚接触损失的归一化常数，需要 --foot_loss_weight > 0")
     if args.pretrain_cache_dir and (args.drop_label_artifacts != "none" or args.focus_turn_start_prob > 0):
         raise ValueError("--pretrain_cache_dir 只换训练数据来源，不与基于 NTU 标注的窗口筛选/过采样同用")
+    if args.joint_cache_dir and (args.pretrain_cache_dir or args.joint_batch_size <= 0 or args.joint_loss_weight <= 0):
+        raise ValueError("--joint_cache_dir 不与 --pretrain_cache_dir 同用，且需要正的 --joint_batch_size 与 --joint_loss_weight")
     if args.short_cache_dir and (args.short_batch_size <= 0 or args.short_loss_weight <= 0):
         raise ValueError("--short_cache_dir 需要正的 --short_batch_size 与 --short_loss_weight")
 
@@ -360,6 +363,19 @@ def short_window_loss(model, batch, args, scales):
     return loss, raw
 
 
+def full_batch_loss(model, batch, args, loss_args, scales):
+    """与主批相同的完整训练损失（端点 + 流 v-loss + 高 t 配方分支），用于联合训练里的外部数据批。"""
+    obs_xyz, target_xyz = batch["obs_xyz"], batch["target_xyz"]
+    prep = model.prepare(obs_xyz, batch["action"])
+    with torch.no_grad():
+        x_root, x_local = model.encode_target(prep, target_xyz)
+    loss_ep = endpoint_loss(model, prep, obs_xyz, target_xyz, args, loss_args, scales)[0]
+    loss = loss_ep + float(args.flow_loss_weight) * flow_loss(model, prep, x_root, x_local, args)
+    if args.flow_recipe_weight > 0:
+        loss = loss + float(args.flow_recipe_weight) * recipe_flow_loss(model, prep, x_root, x_local, obs_xyz, target_xyz, args, loss_args, scales)[0]
+    return loss, loss_ep
+
+
 def gait_joint_loss(head, pred, obs_xyz, target_xyz, action, args):
     """主体与步态模块联合项：主体解码的 x̂ 经 PGait 替换腿后，在最终交付的输出上算腿 L2 与穿地。
 
@@ -422,6 +438,16 @@ def run(args):
                                                 pred_len=args.pred_len, min_future=args.short_min_future)
         args.short_data = OrderedDict([("sequences", len(short_cache)), ("frames", int(short_cache.lengths_cpu.sum())),
                                        ("source", short_cache.config.get("source"))])
+    joint_sampler = None
+    if args.joint_cache_dir:
+        # 联合训练（设计 20261130-103055）：外部双人数据每步另成一批，与 NTU 批同权参与完整损失；尺度仍只按 NTU train。
+        joint_cache = NTU2PXYZSeqCache.load(args.joint_cache_dir, "train", device=device)
+        if int(joint_cache.actions.max().item()) >= args.num_actions:
+            raise ValueError("联合训练数据的动作编号超出 --num_actions={}".format(args.num_actions))
+        joint_sampler = NTU2PXYZTrainSampler(joint_cache, args.joint_batch_size, seed=args.seed + JOINT_SEED_OFFSET,
+                                             obs_len=args.obs_len, pred_len=args.pred_len)
+        args.joint_data = OrderedDict([("sequences", len(joint_cache)), ("frames", int(joint_cache.lengths_cpu.sum())),
+                                       ("source", joint_cache.config.get("source"))])
     kwargs = model_kwargs_from_args(args)
     # 系数尺度与损失常数都只读 train，且在构建正式模型之前完成：探针模型在 fork 的随机流里，不改变正式初始化。
     with torch.random.fork_rng(devices=[device] if device.type == "cuda" else []):
@@ -474,6 +500,10 @@ def run(args):
         if short_sampler is not None:
             loss_s, short_raw = short_window_loss(model, short_sampler.sample(), args, loss_scales)
             loss = loss + float(args.short_loss_weight) * loss_s
+        loss_j = None
+        if joint_sampler is not None:
+            loss_j, loss_j_ep = full_batch_loss(model, joint_sampler.sample(), args, loss_args, loss_scales)
+            loss = loss + float(args.joint_loss_weight) * loss_j
         loss_r = gait = None
         # 权重为 0 时整支跳过：不多消耗随机数，旧配置的训练轨迹不变。
         if args.flow_recipe_weight > 0:
@@ -511,6 +541,9 @@ def run(args):
         if loss_s is not None:
             record["short_loss"] = float(loss_s.detach().cpu().item())
             record.update(("short_" + key, float(value.detach().cpu().item())) for key, value in short_raw.items())
+        if loss_j is not None:
+            record["joint_loss"] = float(loss_j.detach().cpu().item())
+            record["joint_endpoint_loss"] = float(loss_j_ep.detach().cpu().item())
         if loss_r is not None:
             record["flow_recipe_loss"] = float(loss_r.detach().cpu().item())
         if gait is not None:
@@ -583,6 +616,10 @@ def build_arg_parser():
     parser.add_argument("--short_batch_size", type=int, default=8)
     parser.add_argument("--short_loss_weight", type=float, default=1.0)
     parser.add_argument("--short_min_future", type=int, default=20, help="短窗口至少可监督的未来帧数")
+    parser.add_argument("--joint_cache_dir", default=None,
+                        help="联合训练：外部双人数据缓存，每步另抽一批，与 NTU 批一起算完整损失（默认关闭）")
+    parser.add_argument("--joint_batch_size", type=int, default=16)
+    parser.add_argument("--joint_loss_weight", type=float, default=1.0)
     parser.add_argument("--gait_leg_l2_weight", type=float, default=3.0, help="联合项：最终输出上腿关节 L2（米），与 v4b 的 F 阶段同权重")
     parser.add_argument("--gait_penetration_weight", type=float, default=10.0, help="联合项：最终输出上脚穿地平方均值，与 v4b 的 G 阶段同权重")
     return parser
