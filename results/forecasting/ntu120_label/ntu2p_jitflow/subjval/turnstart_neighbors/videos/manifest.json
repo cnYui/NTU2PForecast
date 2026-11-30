@@ -1,0 +1,38 @@
+[
+  {
+    "index": 190,
+    "group": "一起搬东西",
+    "sample_id": "S026C001P049R001A020",
+    "action": "carry together",
+    "mpjpe": {
+      "C": 0.48624530924373854,
+      "T": 0.5100871844856415
+    },
+    "video": "case_190_S026C001P049R001A020.mp4",
+    "poster": "case_190_S026C001P049R001A020.jpg"
+  },
+  {
+    "index": 232,
+    "group": "搀扶",
+    "sample_id": "S030C001P081R001A025",
+    "action": "support with hand",
+    "mpjpe": {
+      "C": 0.3018642072261196,
+      "T": 0.26898020912990434
+    },
+    "video": "case_232_S030C001P081R001A025.mp4",
+    "poster": "case_232_S030C001P081R001A025.jpg"
+  },
+  {
+    "index": 237,
+    "group": "搀扶",
+    "sample_id": "S030C001P091R001A025",
+    "action": "support with hand",
+    "mpjpe": {
+      "C": 0.5355809890310943,
+      "T": 0.5181727059558741
+    },
+    "video": "case_237_S030C001P091R001A025.mp4",
+    "poster": "case_237_S030C001P091R001A025.jpg"
+  }
+]

@@ -1,0 +1,19 @@
+
+命令：/home/rpartx3080/.local/micromamba/envs/regennet/bin/python train/train_ntu2p_root_intent.py --save_dir save/forecasting/ntu120_label/ntu2p_root_intent_K1_subjval_s0 --seed 0 --modes 1 --device cuda:0 --cache_dir results/forecasting/ntu120_label/ntu2p_xyz_seq_cache_subjval --manifest_path results/forecasting/ntu120_label/ntu2p_subjval/manifest_subjval_seed0.json
+{"step": 1, "loss": 0.19661614298820496, "best_err": 0.1851533055305481, "mean_err": 0.1851533055305481, "space": 0.0011462836991995573, "mode_usage": [1.0]}
+{"step": 500, "loss": 0.14993242919445038, "best_err": 0.1445339322090149, "mean_err": 0.1445339322090149, "space": 0.0005398492212407291, "mode_usage": [1.0]}
+{"step": 1000, "loss": 0.12749329209327698, "best_err": 0.125677227973938, "mean_err": 0.125677227973938, "space": 0.0001816058502299711, "mode_usage": [1.0]}
+{"step": 1500, "loss": 0.13276831805706024, "best_err": 0.13177160918712616, "mean_err": 0.13177160918712616, "space": 9.967081132344902e-05, "mode_usage": [1.0]}
+{"step": 2000, "loss": 0.13687393069267273, "best_err": 0.1364624947309494, "mean_err": 0.1364624947309494, "space": 4.114359398954548e-05, "mode_usage": [1.0]}
+{"step": 2500, "loss": 0.0843653678894043, "best_err": 0.08093181997537613, "mean_err": 0.08093181997537613, "space": 0.0003433544188737869, "mode_usage": [1.0]}
+{"step": 3000, "loss": 0.08364097028970718, "best_err": 0.08277484774589539, "mean_err": 0.08277484774589539, "space": 8.661233732709661e-05, "mode_usage": [1.0]}
+{"step": 3500, "loss": 0.0834747776389122, "best_err": 0.0821034237742424, "mean_err": 0.0821034237742424, "space": 0.00013713508087676018, "mode_usage": [1.0]}
+{"step": 4000, "loss": 0.07171697169542313, "best_err": 0.07108408212661743, "mean_err": 0.07108408212661743, "space": 6.328930612653494e-05, "mode_usage": [1.0]}
+{"step": 4500, "loss": 0.07607165724039078, "best_err": 0.07404126226902008, "mean_err": 0.07404126226902008, "space": 0.00020303964265622199, "mode_usage": [1.0]}
+{"step": 5000, "loss": 0.06430235505104065, "best_err": 0.06401745975017548, "mean_err": 0.06401745975017548, "space": 2.848984149750322e-05, "mode_usage": [1.0]}
+{"step": 5500, "loss": 0.06789428740739822, "best_err": 0.0676008015871048, "mean_err": 0.0676008015871048, "space": 2.934883741545491e-05, "mode_usage": [1.0]}
+{"step": 6000, "loss": 0.07074052840471268, "best_err": 0.07046286016702652, "mean_err": 0.07046286016702652, "space": 2.7767144274548627e-05, "mode_usage": [1.0]}
+{"step": 6500, "loss": 0.062159862369298935, "best_err": 0.06118868291378021, "mean_err": 0.06118868291378021, "space": 9.711790335131809e-05, "mode_usage": [1.0]}
+{"step": 7000, "loss": 0.07092950493097305, "best_err": 0.07036212086677551, "mean_err": 0.07036212086677551, "space": 5.673863415722735e-05, "mode_usage": [1.0]}
+{"step": 7500, "loss": 0.06446146219968796, "best_err": 0.06406856328248978, "mean_err": 0.06406856328248978, "space": 3.928979640477337e-05, "mode_usage": [1.0]}
+{"step": 8000, "loss": 0.05655292421579361, "best_err": 0.05590569227933884, "mean_err": 0.05590569227933884, "space": 6.472323730122298e-05, "mode_usage": [1.0]}

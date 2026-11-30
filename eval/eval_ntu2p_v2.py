@@ -23,6 +23,7 @@ from eval.eval_ntu2p_residual_refiner_xyz import _add, _finalize
 from model.forecasting_ntu2p_residual_xyz import build_residual_ramp, load_base_model_from_checkpoint
 from model.forecasting_ntu2p_v2 import forward_details, independent_base_forward, load_ntu2p_model_checkpoint, rotate_to_camera
 from model.ntu2p_phase_gait import load_gait_head
+from model.ntu2p_root_intent import load_root_intent
 from train.train_ntu2p_v2 import PIPELINE, _device
 from utils.fixseed import fixseed
 from utils.ntu2p_canonical import estimate_up, to_canonical
@@ -263,6 +264,7 @@ def evaluate(args):
         blend_ramp = build_residual_ramp(args.pred_len, "saturate", 5).to(device)
     base_model, _ = load_base_model_from_checkpoint(args.baseline_checkpoint, device)
     gait_head = load_gait_head(args.gait_head, device) if args.gait_head else None
+    root_intent = load_root_intent(args.root_intent, device) if args.root_intent else None
 
     variants = ("model", "base", "copy_last")
     totals = {key: OrderedDict() for key in variants}
@@ -284,6 +286,10 @@ def evaluate(args):
                     blend_module, bank, obs_xyz, details["pred"], action, performer, args.posthoc_k, blend_ramp
                 )
             pred_xyz = details["pred"]
+            if root_intent is not None:
+                # 训练得到的骨盆意图模块决定走向/快慢/朝向，主体身体刚体组装到该轨迹上；放在步态模块之前，腿按新骨盆速度生成。
+                pred_xyz = root_intent.apply(obs_xyz, pred_xyz, action, args.root_intent_compose, args.root_intent_readout,
+                                             target_xyz if args.root_intent_readout == "oracle" else None)
             if gait_head is not None:
                 # 训练得到的相位步态模块是模型的一部分（腿由相位预测器 + 解码器生成），放在全部指标之前。
                 pred_xyz = gait_head(obs_xyz, pred_xyz, action, estimate_up(obs_xyz))
@@ -371,6 +377,9 @@ def evaluate(args):
         result["interaction_timing"] = interaction_timing_block(obs_all, timing_variants, target_all, data["actions"].reshape(-1))
     if args.gait_head:
         result["gait_head"] = args.gait_head
+    if args.root_intent:
+        result["root_intent"] = OrderedDict([("checkpoint", args.root_intent), ("compose", args.root_intent_compose),
+                                             ("readout", args.root_intent_readout)])
     if is_flow:
         result["flow_readout"] = OrderedDict(
             [("readout", args.flow_readout), ("num_samples", int(args.flow_samples)), ("nfe_steps", int(args.flow_nfe)),
@@ -431,6 +440,10 @@ def build_arg_parser():
     parser.add_argument("--flow_sample_seed", type=int, default=2718)
     parser.add_argument("--flow_temperature", type=float, default=1.0, help="初始噪声倍数；0 为从噪声中心出发的确定性 ODE 采样")
     parser.add_argument("--gait_head", default=None, help="相位流形步态模块权重（train/train_ntu2p_phase_gait.py），用它生成膝/踝/脚掌")
+    parser.add_argument("--root_intent", default=None, help="骨盆意图模块权重（train/train_ntu2p_root_intent.py），决定两人骨盆轨迹与朝向")
+    parser.add_argument("--root_intent_compose", choices=("T", "TR"), default="TR", help="T 只平移；TR 平移并转到预测朝向")
+    parser.add_argument("--root_intent_readout", choices=("argmax", "mean", "oracle"), default="argmax",
+                        help="argmax 概率最大模态；mean 概率加权（参照）；oracle 离 GT 最近的模态（仅诊断，不可作结果）")
     parser.add_argument("--allow_cpu_for_smoke_test", action="store_true", help="仅冒烟测试：允许 --device cpu")
     return parser
 

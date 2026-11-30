@@ -18,9 +18,19 @@ from collections import OrderedDict
 
 import torch
 
-from data_loaders.forecasting.ntu2p_xyz_seq_cache import NTU2PXYZSeqCache, NTU2PXYZTrainSampler
+from data_loaders.forecasting.ntu2p_xyz_seq_cache import NTU2PShortWindowSampler, NTU2PXYZSeqCache, NTU2PXYZTrainSampler
 from model.forecasting_ntu2p_jitflow import NTU2PJiTFlow, NUM_LOCAL, V_DENOM_MIN, count_parameters
-from train.train_ntu2p_residual_refiner_xyz import _append_log, _ema_model, _loss_terms, _update_ema, _utc_now, _write_json
+from model.ntu2p_phase_gait import GEN_JOINTS, load_gait_head
+from train.train_ntu2p_phase_gait import penetration
+from train.train_ntu2p_residual_refiner_xyz import (
+    _append_log,
+    _ema_model,
+    _local_pose_velocity_with_last_obs,
+    _loss_terms,
+    _update_ema,
+    _utc_now,
+    _write_json,
+)
 from train.train_ntu2p_v2 import (
     _base_loss_args,
     _device,
@@ -35,7 +45,9 @@ from utils.fixseed import fixseed
 from utils.ntu2p_canonical import estimate_up
 from utils.ntu2p_kinematic_projection import foot_contact_mask, foot_horizontal_velocity
 from utils.ntu2p_contact_graph import contact_distance_loss
-from utils.ntu_smplx_2p_xyz import XYZ_COORD_DIM, copy_last_xyz
+from utils.ntu2p_label_artifacts import MODES as LABEL_ARTIFACT_MODES, clean_windows
+from utils.ntu2p_turn_start import turn_start_windows
+from utils.ntu_smplx_2p_xyz import XYZ_COORD_DIM, copy_last_xyz, root_positions
 
 BODY_JOINTS = 22
 
@@ -59,10 +71,16 @@ def check_args(args):
         raise ValueError("--flow_recipe_weight 须 ≥ 0，--flow_recipe_t_min 须在 [0,1)")
     if args.foot_terms_branch == "flow" and args.flow_recipe_weight <= 0:
         raise ValueError("--foot_terms_branch flow 需要高 t 配方分支（--flow_recipe_weight > 0）")
+    if args.gait_head_init and args.flow_recipe_weight <= 0:
+        raise ValueError("--gait_head_init 的联合项加在高 t 配方分支，需要 --flow_recipe_weight > 0")
     if (args.foot_contact_bce_weight > 0 or args.foot_self_lock_weight > 0) and not json.loads(args.flow_kwargs).get("contact_head"):
         raise ValueError("着地标签/自洽锁脚损失需要 --flow_kwargs 里开启 contact_head")
     if args.foot_self_lock_weight > 0 and args.foot_loss_weight <= 0:
         raise ValueError("自洽锁脚损失借用脚接触损失的归一化常数，需要 --foot_loss_weight > 0")
+    if args.pretrain_cache_dir and (args.drop_label_artifacts != "none" or args.focus_turn_start_prob > 0):
+        raise ValueError("--pretrain_cache_dir 只换训练数据来源，不与基于 NTU 标注的窗口筛选/过采样同用")
+    if args.short_cache_dir and (args.short_batch_size <= 0 or args.short_loss_weight <= 0):
+        raise ValueError("--short_cache_dir 需要正的 --short_batch_size 与 --short_loss_weight")
 
 
 def estimate_coef_scales(args, cache, model_kwargs, device):
@@ -254,7 +272,28 @@ def recipe_loss(model, prep, root, local, obs_xyz, target_xyz, args, loss_args, 
                 values[name] = value
                 weighted[name] = weights[name] * value / args.interaction_scales[name]
                 loss = loss + weighted[name]
+    if args.personal_space_weight > 0:
+        values["personal_space"] = personal_space_loss(pred, target_xyz, obs_xyz, float(args.personal_space_radius))
+        weighted["personal_space"] = float(args.personal_space_weight) * values["personal_space"]
+        loss = loss + weighted["personal_space"]
     return loss, delta_reg, details, values, weighted
+
+
+def personal_space_loss(pred, target_xyz, obs_xyz, radius):
+    """两人骨盆水平距离比真实更近、且近于 radius 时的平方惩罚（米²，不做 copy-last 归一化）。
+
+    copy-last 保持观测距离，几乎不违反该约束，归一化常数趋于 0；所以直接给显式权重。GT 本身贴得很近的窗口
+    （拥抱、握手）下限取 GT 距离，不会把真实的近距离当成违规。
+    """
+    up = estimate_up(obs_xyz)[:, None, :]
+
+    def gap(xyz):
+        diff = xyz[:, :, 0, 0] - xyz[:, :, 1, 0]
+        diff = diff - (diff * up).sum(dim=-1, keepdim=True) * up
+        return diff.pow(2).sum(dim=-1).add(1e-8).sqrt()  # [B,T]；加 eps 避免两人重合时范数梯度为 NaN
+
+    floor = gap(target_xyz).clamp_max(radius)
+    return torch.relu(floor - gap(pred)).pow(2).mean()
 
 
 def flow_loss(model, prep, x_root, x_local, args):
@@ -292,6 +331,57 @@ def recipe_flow_loss(model, prep, x_root, x_local, obs_xyz, target_xyz, args, lo
     return recipe_loss(model, prep, root, local, obs_xyz, target_xyz, args, loss_args, scales, branch="flow")
 
 
+def _masked_mse(pred, target, mask):
+    """mask [B,T]：只在可监督帧上取均值，分母与 mse_loss 一样计入其余各维。"""
+    weight = mask.view(mask.shape + (1,) * (pred.dim() - 2))
+    per_frame = int(pred[0, 0].numel())
+    return ((pred - target).pow(2) * weight).sum() / (weight.sum() * per_frame).clamp_min(1.0)
+
+
+def short_window_loss(model, batch, args, scales):
+    """短序列窗口的确定性端点辅助项（设计 20261129-175500 第 3 节）：可逐帧遮罩的位置/root/局部速度三项。"""
+    obs_xyz, target_xyz, mask = batch["obs_xyz"], batch["target_xyz"], batch["mask"]
+    prep = model.prepare(obs_xyz, batch["action"])
+    batch_size = int(obs_xyz.shape[0])
+    z_root = obs_xyz.new_zeros(batch_size, 2, model.root_k, XYZ_COORD_DIM)
+    z_local = obs_xyz.new_zeros(batch_size, 2, model.local_k, NUM_LOCAL, XYZ_COORD_DIM)
+    t = obs_xyz.new_zeros(batch_size)
+    sc = _maybe_self_cond(model, prep, z_root, z_local, t, args)
+    root, local = model.denoise(prep, z_root, z_local, t, sc=sc)
+    pred, _, _ = model.decode_xyz(prep, root, local)
+    pred, target, obs = (_loss_joints(value, args) for value in (pred, target_xyz, obs_xyz))
+    raw = OrderedDict([
+        ("mse", _masked_mse(pred, target, mask)),
+        ("root", _masked_mse(root_positions(pred), root_positions(target), mask)),
+        ("local_velocity", _masked_mse(_local_pose_velocity_with_last_obs(pred, obs), _local_pose_velocity_with_last_obs(target, obs), mask)),
+    ])
+    weights = OrderedDict([("mse", 1.0), ("root", float(args.root_loss_weight)), ("local_velocity", float(args.local_velocity_loss_weight))])
+    loss = sum(weights[key] * raw[key] / (float(scales[key]) if scales is not None else 1.0) for key in raw if weights[key] > 0)
+    return loss, raw
+
+
+def gait_joint_loss(head, pred, obs_xyz, target_xyz, action, args):
+    """主体与步态模块联合项：主体解码的 x̂ 经 PGait 替换腿后，在最终交付的输出上算腿 L2 与穿地。
+
+    模块单独训练时看到的是 GT 窗口加噪声，推理时接的是主体输出；这里让梯度经最终输出同时流回主体的骨盆/髋与
+    相位预测器（解码器 G 冻结，保持"给定相位时腿的形状"不变）。口径与 train_ntu2p_phase_gait 的 F 阶段一致。
+    """
+    up = estimate_up(obs_xyz)
+    legs = list(GEN_JOINTS)
+    composed = head(obs_xyz, pred, action, up)[..., legs, :]
+    leg_l2 = (composed - target_xyz[..., legs, :]).norm(dim=-1).mean()
+    pen = penetration(composed, obs_xyz, up)
+    loss = float(args.gait_leg_l2_weight) * leg_l2 + float(args.gait_penetration_weight) * pen
+    return loss, leg_l2, pen
+
+
+def save_gait_head(head, path):
+    """与 train_ntu2p_phase_gait 同布局（config + head），可直接给 eval_ntu2p_v2 --gait_head。"""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    torch.save(OrderedDict([("config", head.config), ("head", head.state_dict())]), path)
+    return path
+
+
 def run(args):
     check_args(args)
     fixseed(args.seed)
@@ -301,13 +391,46 @@ def run(args):
     args.arch = ARCH
     os.makedirs(args.save_dir, exist_ok=True)
     cache = NTU2PXYZSeqCache.load(args.cache_dir, "train", manifest_path=args.manifest_path, device=device)
-    sampler = NTU2PXYZTrainSampler(cache, args.batch_size, seed=args.seed, obs_len=args.obs_len, pred_len=args.pred_len)
+    focus = allowed = None
+    window_len = args.obs_len + args.pred_len
+    if args.drop_label_artifacts != "none":
+        allowed = clean_windows(cache, args.drop_label_artifacts, window_len)
+        args.label_artifact_filter = OrderedDict([
+            ("mode", args.drop_label_artifacts), ("windows_kept", int(allowed.shape[0])),
+            ("windows_total", int((cache.lengths_cpu - window_len + 1).sum())),
+            ("sequences_kept", int(torch.unique(allowed[:, 0]).numel())), ("sequences_total", len(cache))])
+    if args.focus_turn_start_prob > 0:
+        focus = turn_start_windows(cache, args.obs_len, args.pred_len)
+        if allowed is not None:
+            keys = set(map(tuple, allowed.tolist()))
+            focus = focus[torch.tensor([tuple(item) in keys for item in focus.tolist()], dtype=torch.bool)]
+        args.focus_turn_start = OrderedDict([("windows", int(focus.shape[0])), ("sequences", int(torch.unique(focus[:, 0]).numel()))])
+    data_cache = cache
+    if args.pretrain_cache_dir:
+        # 预训练：窗口从外部双人数据抽取；系数尺度与损失常数仍按 NTU train 估计，预训练与微调的归一化完全相同。
+        data_cache = NTU2PXYZSeqCache.load(args.pretrain_cache_dir, "train", device=device)
+        if int(data_cache.actions.max().item()) >= args.num_actions:
+            raise ValueError("预训练数据的动作编号超出 --num_actions={}".format(args.num_actions))
+        args.pretrain_data = OrderedDict([("sequences", len(data_cache)), ("frames", int(data_cache.lengths_cpu.sum())),
+                                          ("source", data_cache.config.get("source"))])
+    sampler = NTU2PXYZTrainSampler(data_cache, args.batch_size, seed=args.seed, obs_len=args.obs_len, pred_len=args.pred_len,
+                                   focus=focus, focus_prob=args.focus_turn_start_prob, allowed=allowed)
+    short_sampler = None
+    if args.short_cache_dir:
+        short_cache = NTU2PXYZSeqCache.load(args.short_cache_dir, "train", device=device)
+        short_sampler = NTU2PShortWindowSampler(short_cache, args.short_batch_size, seed=args.seed, obs_len=args.obs_len,
+                                                pred_len=args.pred_len, min_future=args.short_min_future)
+        args.short_data = OrderedDict([("sequences", len(short_cache)), ("frames", int(short_cache.lengths_cpu.sum())),
+                                       ("source", short_cache.config.get("source"))])
     kwargs = model_kwargs_from_args(args)
     # 系数尺度与损失常数都只读 train，且在构建正式模型之前完成：探针模型在 fork 的随机流里，不改变正式初始化。
     with torch.random.fork_rng(devices=[device] if device.type == "cuda" else []):
         root_scale, local_scale = estimate_coef_scales(args, cache, kwargs, device)
     args.coef_scales = OrderedDict([("root", root_scale), ("local", local_scale)])
     model = NTU2PJiTFlow(**dict(kwargs, root_scale=root_scale, local_scale=local_scale)).to(device)
+    if args.init_checkpoint:
+        # 微调从已训好的权重出发；EMA 在加载之后才建立，起点就是这份权重。
+        model.load_state_dict(torch.load(args.init_checkpoint, map_location=device)["model_state_dict"])
     loss_scales = _estimate_scales(args, cache) if args.loss_scale_normalize else None
     args.loss_scales = loss_scales
     if interaction_weights(args):
@@ -316,6 +439,16 @@ def run(args):
         args.foot_swing_scale = estimate_swing_scale(args, cache)
     loss_args = _base_loss_args(args)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    head = head_ema = None
+    if args.gait_head_init:
+        # 只训练相位预测器 F；解码器 G 与特征/相位标准化统计冻结。
+        head = load_gait_head(args.gait_head_init, device)
+        for param in head.parameters():
+            param.requires_grad_(False)
+        for param in head.forecaster.parameters():
+            param.requires_grad_(True)
+        optimizer.add_param_group({"params": list(head.forecaster.parameters())})
+        head_ema = _ema_model(head)
     args.num_params = count_parameters(model)
     args.model_config = model.config()
     _write_json(os.path.join(args.save_dir, "args.json"), vars(args))
@@ -337,20 +470,32 @@ def run(args):
         loss_ep, delta_reg, _, extra_values, extra_weighted = endpoint_loss(model, prep, obs_xyz, target_xyz, args, loss_args, loss_scales)
         loss_v = flow_loss(model, prep, x_root, x_local, args)
         loss = loss_ep + float(args.flow_loss_weight) * loss_v
-        loss_r = None
+        loss_s = None
+        if short_sampler is not None:
+            loss_s, short_raw = short_window_loss(model, short_sampler.sample(), args, loss_scales)
+            loss = loss + float(args.short_loss_weight) * loss_s
+        loss_r = gait = None
         # 权重为 0 时整支跳过：不多消耗随机数，旧配置的训练轨迹不变。
         if args.flow_recipe_weight > 0:
-            loss_r, _, _, flow_values, flow_weighted = recipe_flow_loss(model, prep, x_root, x_local, obs_xyz, target_xyz, args, loss_args, loss_scales)
+            loss_r, _, flow_details, flow_values, flow_weighted = recipe_flow_loss(model, prep, x_root, x_local, obs_xyz, target_xyz, args, loss_args, loss_scales)
             loss = loss + float(args.flow_recipe_weight) * loss_r
+            if head is not None and step >= int(args.gait_start_step):
+                loss_g, leg_l2, pen = gait_joint_loss(head, flow_details["pred"], obs_xyz, target_xyz, action, args)
+                loss = loss + loss_g
+                gait = (leg_l2, pen)
         if not torch.isfinite(loss):
             raise ValueError("训练 loss 非有限")
         optimizer.zero_grad()
         loss.backward()
         if args.clip_grad_norm > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip_grad_norm)
+            if head is not None:
+                torch.nn.utils.clip_grad_norm_(head.forecaster.parameters(), args.clip_grad_norm)
         optimizer.step()
         if ema is not None:
             _update_ema(ema, model, args.ema_decay)
+            if head is not None:
+                _update_ema(head_ema, head, args.ema_decay)
         record = OrderedDict(
             [
                 ("step", int(step)),
@@ -363,8 +508,14 @@ def run(args):
                 ("created_at", _utc_now()),
             ]
         )
+        if loss_s is not None:
+            record["short_loss"] = float(loss_s.detach().cpu().item())
+            record.update(("short_" + key, float(value.detach().cpu().item())) for key, value in short_raw.items())
         if loss_r is not None:
             record["flow_recipe_loss"] = float(loss_r.detach().cpu().item())
+        if gait is not None:
+            record["gait_leg_l2"] = float(gait[0].detach().cpu().item())
+            record["gait_penetration"] = float(gait[1].detach().cpu().item())
         for name, value in extra_values.items():
             record[name] = float(value.detach().cpu().item())
             record[name + "_share"] = float((extra_weighted[name] / loss).detach().cpu().item())
@@ -381,6 +532,9 @@ def run(args):
             record["checkpoint"] = checkpoint
             if ema is not None:
                 record["ema_checkpoint"] = _save_checkpoint(args, ema, None, step, save_dir=ema_dir)
+            if head is not None:
+                save_gait_head(head, os.path.join(args.save_dir, "phase_gait.pt"))
+                save_gait_head(head_ema, os.path.join(ema_dir, "phase_gait.pt"))
         _append_log(log_path, record)
     print("Training finished. final_checkpoint={}".format(checkpoint))
     return checkpoint
@@ -412,6 +566,25 @@ def build_arg_parser():
     parser.add_argument("--foot_self_lock_weight", type=float, default=0.0, help="模型判定着地的帧上脚水平速度平方（与脚接触损失同一归一化）")
     parser.add_argument("--foot_swing_weight", type=float, default=0.0, help="GT 摆动帧上预测脚与 GT 脚水平速度之差（copy-last 归一化）")
     parser.add_argument("--foot_terms_branch", choices=("both", "flow"), default="both", help="落脚三项加在哪个分支：两者都加，或只加在高 t 配方分支")
+    parser.add_argument("--init_checkpoint", default=None, help="微调：从该流模型 checkpoint 的权重出发（须与本次结构参数一致）")
+    parser.add_argument("--gait_head_init", default=None,
+                        help="联合微调：PGait 权重（train_ntu2p_phase_gait 产物）；F 参与训练、G 冻结，联合项加在高 t 配方分支")
+    parser.add_argument("--gait_start_step", type=int, default=1, help="联合项从第几步起生效；此前主体单独训练（F 无梯度，保持初值）")
+    parser.add_argument("--personal_space_weight", type=float, default=0.0, help="个人空间损失权重（0 关闭）：两人骨盆比真实更近且近于半径时的惩罚")
+    parser.add_argument("--personal_space_radius", type=float, default=0.5, help="个人空间半径（米）")
+    parser.add_argument("--drop_label_artifacts", choices=LABEL_ARTIFACT_MODES, default="none",
+                        help="训练采样剔除含标注伪迹的窗口：jump 只剔骨盆瞬移，jump_frozen 再剔复制帧冻结；损失与系数尺度估计不受影响")
+    parser.add_argument("--focus_turn_start_prob", type=float, default=0.0,
+                        help="每个 batch 槽位以此概率换成转向起步窗口（观测站着、之后朝偏离身体朝向 >45° 的方向走）；0 关闭")
+    parser.add_argument("--pretrain_cache_dir", default=None,
+                        help="预训练：训练窗口改从该缓存（同格式的外部双人数据，如 InterHuman）的 train 抽取；尺度仍按 --cache_dir 的 NTU train 估计")
+    parser.add_argument("--short_cache_dir", default=None,
+                        help="短序列缓存（build_ntu2p_short_seq_cache 产物）：每步另抽变长未来窗口，只加可遮罩的端点辅助项")
+    parser.add_argument("--short_batch_size", type=int, default=8)
+    parser.add_argument("--short_loss_weight", type=float, default=1.0)
+    parser.add_argument("--short_min_future", type=int, default=20, help="短窗口至少可监督的未来帧数")
+    parser.add_argument("--gait_leg_l2_weight", type=float, default=3.0, help="联合项：最终输出上腿关节 L2（米），与 v4b 的 F 阶段同权重")
+    parser.add_argument("--gait_penetration_weight", type=float, default=10.0, help="联合项：最终输出上脚穿地平方均值，与 v4b 的 G 阶段同权重")
     return parser
 
 

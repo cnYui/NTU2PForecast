@@ -1,0 +1,41 @@
+[
+  {
+    "index": 194,
+    "group": "跟随",
+    "sample_id": "S026C001P074R001A022",
+    "action": "follow",
+    "mpjpe": {
+      "PG": 0.3338593783763449,
+      "RI1-TR": 0.34480313237491506,
+      "RI6-TR": 0.3632665734568871
+    },
+    "video": "case_194_S026C001P074R001A022.mp4",
+    "poster": "case_194_S026C001P074R001A022.jpg"
+  },
+  {
+    "index": 216,
+    "group": "一起搬东西",
+    "sample_id": "S029C001P049R002A020",
+    "action": "carry together",
+    "mpjpe": {
+      "PG": 0.1767864559165363,
+      "RI1-TR": 0.19154770858299236,
+      "RI6-TR": 0.23388919151335713
+    },
+    "video": "case_216_S029C001P049R002A020.mp4",
+    "poster": "case_216_S029C001P049R002A020.jpg"
+  },
+  {
+    "index": 10,
+    "group": "走开",
+    "sample_id": "S001C001P004R001A011",
+    "action": "walking apart",
+    "mpjpe": {
+      "PG": 0.17494976902587325,
+      "RI1-TR": 0.15171325757339515,
+      "RI6-TR": 0.15474574476442682
+    },
+    "video": "case_010_S001C001P004R001A011.mp4",
+    "poster": "case_010_S001C001P004R001A011.jpg"
+  }
+]
