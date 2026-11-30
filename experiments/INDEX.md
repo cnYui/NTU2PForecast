@@ -38,3 +38,4 @@
 | [20261129_labelclean](20261129_labelclean/README.md) | 23 | `ntu2p_jitflow/subjval`、`ntu2p_jitflow/subjval/labelclean_s0`、`ntu2p_jitflow/subjval/labelclean_s0/videos`、`ntu2p_jitflow/subjval/labelclean_s0/videos_frozen_obs` |
 | [20261129_shortseq](20261129_shortseq/README.md) | 17 | `ntu2p_jitflow/subjval`、`ntu2p_jitflow/subjval/shortseq`、`ntu2p_jitflow/subjval/shortseq/s0`、`ntu2p_jitflow/subjval/shortseq/s0/videos` |
 | [20261129_turnstart](20261129_turnstart/README.md) | 22 | `ntu2p_jitflow/subjval`、`ntu2p_jitflow/subjval/turnstart_neighbors`、`ntu2p_jitflow/subjval/turnstart_neighbors/videos`、`ntu2p_jitflow/subjval/turnstart_s0/videos` |
+| [20261130_ihjoint](20261130_ihjoint/README.md) | 30 | （新实验，无旧目录） |

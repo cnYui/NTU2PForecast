@@ -90,3 +90,6 @@
 | [20260926_v2-FD2_subjval_s0](20260926_v2-FD2_subjval_s0/README.md) | v2-FD2 | subjval | 0 | 有 | 1 | `ntu2p_v2subj_A6-F-A5f0.05-A4-GH0.5-FD2_s0_10000` |
 | [20260926_v2-FD2_subjval_s1](20260926_v2-FD2_subjval_s1/README.md) | v2-FD2 | subjval | 1 | 有 | 1 | `ntu2p_v2subj_A6-F-A5f0.05-A4-GH0.5-FD2_s1_10000` |
 | [20260926_v2-FD2_subjval_s2](20260926_v2-FD2_subjval_s2/README.md) | v2-FD2 | subjval | 2 | 有 | 1 | `ntu2p_v2subj_A6-F-A5f0.05-A4-GH0.5-FD2_s2_10000` |
+| [20261130_ihjoint-JL_subjval_s0](20261130_ihjoint-JL_subjval_s0/README.md) | ihjoint-JL | subjval | 0 | 有 | 1 | （新训，无旧路径） |
+| [20261130_ihjoint-JL_subjval_s1](20261130_ihjoint-JL_subjval_s1/README.md) | ihjoint-JL | subjval | 1 | 有 | 1 | （新训，无旧路径） |
+| [20261130_ihjoint-JL_subjval_s2](20261130_ihjoint-JL_subjval_s2/README.md) | ihjoint-JL | subjval | 2 | 有 | 1 | （新训，无旧路径） |

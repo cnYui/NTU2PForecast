@@ -95,6 +95,17 @@
   - 下一步候选：InterHuman 与 NTU 混合成批、从头联合训练大主干（须新预登记）。
   - 开关 `--pretrain_cache_dir`、`--short_cache_dir` 默认关闭，代码未提交。
   - 结果 `docs/ai/context/20261129-220551-ntu2p-interhuman-pretrain-and-short-seq-result.md`。
+- **2026-11-30 InterHuman + NTU 混合联合训练大主干 JL（H-val 3 seed，按预登记判"无效"，主线不变）**：
+  - 做法：大主干从头训练 1 万步；每步 NTU 8 窗（带动作标签）+ InterHuman 16 窗（无标签类），两批完整损失 1:1 相加。
+  - 结果：mpjpe .16485，相对 C −2.2%，逐 seed −2.3/−3.2/−1.2%；无伪迹窗、xyz_mse 同降，接 PGait 后步态护栏全过。
+  - 判无效的原因：漏接触 52.3 vs C 41.3，未过护栏。出拳的漏接触 9.0（C 5.0，PL 8.3）；抽帧可见出拳手臂比 PL 更收，#58 完全没有出拳。
+  - 按预登记的解读：动作标签从第一步就在，击打仍变弱，所以"预训练顺序 / 无标签先验"不是主因；更可能是 InterHuman 数据分布本身拉低了伸手幅度。之后不再在训练顺序上试。
+  - 只报告：
+    - train/H-val 差距 +23–29%，为本项目最小（C 约 35%，PL 约 52%），联合训练起正则作用；
+    - 主体自身的腿更不迈步（滑行 .41），由 PGait 补回。
+  - 下一步候选（须新预登记）：只取 InterHuman 中有接触的片段，或加粗动作类；另一来源是 CHI3D 的击打数据。是否接受"PL −4.4%、漏接触 1.23×"的取舍由用户决定。
+  - 开关 `--joint_cache_dir` 默认关闭，代码未提交。
+  - 结果 `docs/ai/context/20261130-145500-ntu2p-interhuman-ntu-joint-training-result.md`；run `runs/20261130_ihjoint-JL_subjval_s{0,1,2}`；汇总 `experiments/20261130_ihjoint/`。
 - NTU2P 说明页（Artifact）链接索引：11 个页面的链接、内容、本地副本与记录文档，发布时均为私有，公开需用户在页面分享菜单设置：`docs/ai/context/20261114-203737-ntu2p-artifact-pages-index.md`。
 - 2026-11-07 ~ 11-14 会话的完整上下文（用户原话、PGait 并入主线、PR #2–#4 与 ReGenNet #38、说明页与视频、BR 含义答疑、走向诊断、RootIntent v1、待办）：`docs/ai/context/20261114-203409-session-context-20261107-20261114.md`。
 - 2026-11-02 ~ 11-04 会话的完整上下文（用户原话、决定、数字、产物、待办）：`docs/ai/context/20261104-173814-session-context-20261102-20261104.md`。
