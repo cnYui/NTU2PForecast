@@ -1,6 +1,6 @@
 __pycache__/
 *.pyc
-# 每个 run 的 train/（权重、参数、训练日志）不入库；参照权重来自 ReGenNet，可按 AGENTS.md 重新复制。
+# 每个 run 的 train/（权重、参数、训练日志）不入库；参照权重来自 ReGenNet，复制方法见 docs/ai/context/20261130-190422-claude-md-slimming-and-agents-md-archive.md（原 AGENTS.md「环境与数据」）。
 runs/*/train/
 # 指向 ReGenNet 的只读软链接与派生缓存
 /dataset
